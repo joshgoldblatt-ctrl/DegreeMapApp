@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      10.0
+  Version:      10.1
   Released:     December 4, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 10.1 - DESIGN: page background moved to a light gray (new --page token #ebebe9) so the white panels (sidebar, map viewer, tables, Quick Print, Compare and Map Revisions boxes) sit on gray instead of white-on-white, giving two visible gray steps (page, wash heads) under white content. Print forced back to white. Leftover red hover tint on semester headers replaced with the wash. -->
 <!-- VERSION: 10.0 - DESIGN: converted to the LaGuardia Standard Design, Mono (screen and print, light theme only). Black / gray / white tokens with one blue accent used only for meaning (links, Take Next, Moved, New Program) and separate status colors (Completed green, In Progress amber, Pending amber, Removed red). IBM Plex Sans for text, IBM Plex Mono for course codes, chips and badges. Square corners, 1px borders, no shadows or gradients. Requirement tags are now code + label chips (PC Program Core, RC-ENG Required Core - English I, ...). All emoji removed from the interface and prints (data text untouched). Tabs are square with an ink active tab. The 9.x token names remain as aliases so earlier rules resolve to the mono set. -->
 <!-- VERSION: 9.9 - UI: Flexible Core course picker gains a search box (filters by code, title or category; matches show as a click-to-pick list; clears after a pick). Advisor Notes box is always visible under the map in both views - the Add Notes / Hide Notes button is gone; printing still only includes notes when there is text. -->
 <!-- VERSION: 9.8 - NEW: Flexible Core bucket rows get a "Choose option" expander (replacing View Prerequisites & Credits) with three ways to fill the slot: a Flexible Core course picked from the Courses list (grouped by Pathways category, built from the FC designations in prereqData), an "Any <category>" choice, or a free-text note. The choice shows inline next to the row name in the Advisor view and print, and in the Student view and print; saved per major in localStorage (flexChoices) and cleared by Clear Progress; the row's status box works as before. UI: "LaGuardia Community College | Department" line hidden on screen (prints as before); header announcements box removed (CSS kept); tab order now ... Compare Maps, Map Revisions, Updates; Map Revisions gains a "Curriculum Updates for Fall 2027" box (10 pending versions, Updated: September 1, 2027 per the table). -->
@@ -83,7 +84,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v10.0</title>
+    <title>LaGuardia Degree Map App v10.1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -97,7 +98,8 @@
            The 9.x token names are kept as aliases so every rule resolves to the mono set.
            ========================================================================== */
         :root {
-            --paper: #ffffff;        /* page background */
+            --paper: #ffffff;
+            --page: #ebebe9;        /* page background (v10.1): white panels sit on it */        /* page background */
             --wash: #f4f4f3;         /* quiet fill: chips, table heads, section heads */
             --ink: #141414;          /* primary text, primary buttons, active tab */
             --muted: #5c5c5a;        /* secondary text, labels */
@@ -137,11 +139,11 @@
             box-sizing: border-box;
         }
         
-        html { background: var(--paper); }
+        html { background: var(--page); }
         body {
             min-height: 100vh;
             font-family: var(--font-body);
-            background-color: var(--paper);
+            background-color: var(--page);
             font-size: 15px;
             line-height: 1.55;
         }
@@ -588,7 +590,7 @@
         .semester-header { font-family: var(--font-display); font-size: 1.25em; font-weight: 600; color: var(--ink); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
         
         .semester-header:hover {
-            background-color: rgba(181,72,46,.06);
+            background-color: var(--wash);
             padding-left: 5px;
             margin-left: -5px;
             padding-right: 5px;
@@ -3902,7 +3904,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>10.0</span>
+                    <b>Version:</b><span>10.1</span>
                     <b>Released:</b><span>December 4, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
