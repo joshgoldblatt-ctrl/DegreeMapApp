@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      9.8
+  Version:      9.9
   Released:     December 4, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 9.9 - UI: Flexible Core course picker gains a search box (filters by code, title or category; matches show as a click-to-pick list; clears after a pick). Advisor Notes box is always visible under the map in both views - the Add Notes / Hide Notes button is gone; printing still only includes notes when there is text. -->
 <!-- VERSION: 9.8 - NEW: Flexible Core bucket rows get a "Choose option" expander (replacing View Prerequisites & Credits) with three ways to fill the slot: a Flexible Core course picked from the Courses list (grouped by Pathways category, built from the FC designations in prereqData), an "Any <category>" choice, or a free-text note. The choice shows inline next to the row name in the Advisor view and print, and in the Student view and print; saved per major in localStorage (flexChoices) and cleared by Clear Progress; the row's status box works as before. UI: "LaGuardia Community College | Department" line hidden on screen (prints as before); header announcements box removed (CSS kept); tab order now ... Compare Maps, Map Revisions, Updates; Map Revisions gains a "Curriculum Updates for Fall 2027" box (10 pending versions, Updated: September 1, 2027 per the table). -->
 <!-- VERSION: 9.7 - DATA: Degree Map Table (2,100 rows) and Program Elective Table (1,120 rows) refresh. Health Studies: Pre-Veterinary Technology gains SCH160 Health and Wellness in Semester 3 (was missing; Program Core now 29); Pre-OTA SCB204 and SSY230 moved from Flexible Core (required) to Program Core (Program Core now 30). New Media Technology Fall 2027; Pending version (LIF101 FYS, HUW112/163/161/162/125/269, HUN189, five NewMediaTechnologyCourse track slots with Digital Media / Entrepreneurship / Digital Journalism subgroups). Film & Television Fall 2027 resequenced (HUV150 Sem 2, HUV270 + Film & TV Course Sem 3, HUV250 Sem 4). Biology - General Fall 2027 Flex Core bucket back to Semester 4. Biotechnology MAT200 note reworded. -->
 <!-- VERSION: 9.6 - DATA: Degree Map Table (New Media Technology Fall 2024: HUW166 replaces HUW161 in Semester 2 and 'see note' on the HUW170/HUW260 row; Liberal Arts - Math & Science Semester 3 science names corrected to '...I'; Health Studies Focus science pick SCB215 -> SCB115) and Program Elective Table (1,092 rows: Film & Television Fall 2027 HumanitiesElective_Film group of 18 and Film&TVElective copy; Philosophy Fall 2027 list of 19 adds HUP119; Health Humanities Fall 2027 option rows now keyed 'Fall 2027' like the rest of the elective table). DESIGN: Student view (screen and print, by decision) moved to the app palette - ink title, accent semester-course bands, teal To-Do bands, pills Required Core teal / Program Core ink / Flex Core green / Flex Required accent / Flex Recommended accent tint / Capstone gold / Session muted, status boxes teal-gold-green. Layout, fonts and sizes unchanged. -->
@@ -81,7 +82,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v9.8</title>
+    <title>LaGuardia Degree Map App v9.9</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -713,6 +714,10 @@
         .flex-chooser label { width: 70px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
         .flex-chooser select, .flex-chooser input { flex: 1; max-width: 520px; font-family: var(--font-body); font-size: 13.5px; padding: 6px 9px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
         .flex-chooser select:focus, .flex-chooser input:focus { outline: none; border-color: var(--accent); }
+        .flex-chooser .flex-course-wrap { flex: 1; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
+        .flex-chooser .flex-course-wrap select, .flex-chooser .flex-course-wrap input { max-width: none; }
+        .flex-chooser .flex-row { align-items: flex-start; }
+        .flex-chooser label { padding-top: 7px; }
         .flex-chooser .flex-actions { justify-content: flex-end; }
         .flex-chooser .flex-clear { font-size: 12.5px; color: var(--accent); cursor: pointer; }
         .flex-chooser .flex-clear:hover { text-decoration: underline; }
@@ -3881,7 +3886,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.8</span>
+                    <b>Version:</b><span>9.9</span>
                     <b>Released:</b><span>December 4, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -13050,23 +13055,47 @@ var prereqData = [
             }
             return '<span class="flex-choice has-choice" data-flex-key="' + key + '">' + inner + '</span>';
         }
-        function renderFlexChooser(key) {
-            const c = flexChoices[key] || {};
+        // options for the course picker, optionally filtered by a search string (code, title or category)
+        function flexCourseOptionsHtml(selected, filter) {
             const groups = getFlexCourseOptions();
-            let opts = '<option value="">Pick a Flexible Core course…</option>';
+            const q = (filter || '').trim().toLowerCase();
+            let opts = q ? '' : '<option value="">Pick a Flexible Core course…</option>';
+            let n = 0;
             Object.keys(groups).forEach(cat => {
+                const rows = groups[cat].filter(p => !q || (p.CourseCode + ' ' + p.CourseName + ' ' + cat).toLowerCase().indexOf(q) !== -1);
+                if (!rows.length) return;
                 opts += '<optgroup label="' + cat + '">';
-                groups[cat].forEach(p => {
-                    opts += '<option value="' + p.CourseCode + '"' + (c.type === 'course' && c.value === p.CourseCode ? ' selected' : '') + '>' + p.CourseCode + ' ' + escapeHtml(p.CourseName) + '</option>';
+                rows.forEach(p => {
+                    n++;
+                    opts += '<option value="' + p.CourseCode + '"' + (selected === p.CourseCode ? ' selected' : '') + '>' + p.CourseCode + ' ' + escapeHtml(p.CourseName) + '</option>';
                 });
                 opts += '</optgroup>';
             });
+            if (q && !n) opts = '<option value="" disabled>No Flexible Core course matches "' + escapeHtml(filter.trim()) + '"</option>';
+            return opts;
+        }
+        function filterFlexOptions(input) {
+            const chooser = input.closest('.flex-chooser');
+            const sel = chooser.querySelector('.flex-course');
+            const key = chooser.getAttribute('data-flex-key');
+            const c = flexChoices[key] || {};
+            const q = input.value.trim();
+            sel.innerHTML = flexCourseOptionsHtml(c.type === 'course' ? c.value : '', q);
+            // while searching, show the matches as a list so one click picks a course
+            sel.size = q ? Math.min(Math.max(sel.options.length, 2), 8) : 0;
+            if (!q) sel.size = 1;
+        }
+        function renderFlexChooser(key) {
+            const c = flexChoices[key] || {};
+            let opts = flexCourseOptionsHtml(c.type === 'course' ? c.value : '', '');
             let cats = '<option value="">Pick a category…</option>';
             FLEX_CATEGORIES.forEach(([k, name]) => { cats += '<option value="' + name + '"' + (c.type === 'category' && c.value === name ? ' selected' : '') + '>Any ' + name + '</option>'; });
             return '<div class="prereq-toggle flex-chooser" data-flex-key="' + key + '">' +
                 '<button class="prereq-button" onclick="togglePrereq(this)"><span>▶</span> Choose option</button>' +
                 '<div class="prereq-content">' +
-                '<div class="flex-row"><label>Course</label><select class="flex-course" onchange="setFlexChoice(this, \'course\')">' + opts + '</select></div>' +
+                '<div class="flex-row"><label>Course</label><div class="flex-course-wrap">' +
+                '<input type="text" class="flex-search" placeholder="Search by course code, title or category…" oninput="filterFlexOptions(this)">' +
+                '<select class="flex-course" onchange="setFlexChoice(this, \'course\')">' + opts + '</select></div></div>' +
                 '<div class="flex-row"><label>Category</label><select class="flex-category" onchange="setFlexChoice(this, \'category\')">' + cats + '</select></div>' +
                 '<div class="flex-row"><label>Note</label><input type="text" class="flex-note" maxlength="120" placeholder="Type a note…" value="' + (c.type === 'note' ? escapeHtml(c.value) : '') + '" onchange="setFlexChoice(this, \'note\')"></div>' +
                 '<div class="flex-row flex-actions"><a class="flex-clear" onclick="setFlexChoice(this, \'clear\')">Clear choice</a></div>' +
@@ -13081,6 +13110,8 @@ var prereqData = [
             // keep only the active control filled
             const cs = chooser.querySelector('.flex-course'), cc = chooser.querySelector('.flex-category'), cn = chooser.querySelector('.flex-note');
             if (type !== 'course' || !value) cs.value = '';
+            const search = chooser.querySelector('.flex-search');
+            if (search) { search.value = ''; cs.innerHTML = flexCourseOptionsHtml(type === 'course' ? value : '', ''); cs.size = 1; }
             if (type !== 'category' || !value) cc.value = '';
             if (type !== 'note' || !value) cn.value = '';
             const item = chooser.closest('.course-item');
@@ -15820,7 +15851,7 @@ var prereqData = [
             if (existing) existing.parentNode.removeChild(existing);
 
             var savedText = advisorNotesStore[String(majorCode)] || '';
-            var isOpen = savedText.length > 0;
+            var isOpen = true;  // v9.9: notes box is always shown; no Add Notes click needed
 
             // Build section using DOM methods to avoid template literal nesting issues
             var section = document.createElement('div');
@@ -15860,8 +15891,7 @@ var prereqData = [
             body.appendChild(label);
             body.appendChild(textarea);
             body.appendChild(mirror);
-            section.appendChild(btn);
-            section.appendChild(body);
+            section.appendChild(body);   // v9.9: toggle button no longer added
             viewer.appendChild(section);
         }
 
