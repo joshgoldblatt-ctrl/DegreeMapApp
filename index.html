@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      9.9
+  Version:      10.0
   Released:     December 4, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 10.0 - DESIGN: converted to the LaGuardia Standard Design, Mono (screen and print, light theme only). Black / gray / white tokens with one blue accent used only for meaning (links, Take Next, Moved, New Program) and separate status colors (Completed green, In Progress amber, Pending amber, Removed red). IBM Plex Sans for text, IBM Plex Mono for course codes, chips and badges. Square corners, 1px borders, no shadows or gradients. Requirement tags are now code + label chips (PC Program Core, RC-ENG Required Core - English I, ...). All emoji removed from the interface and prints (data text untouched). Tabs are square with an ink active tab. The 9.x token names remain as aliases so earlier rules resolve to the mono set. -->
 <!-- VERSION: 9.9 - UI: Flexible Core course picker gains a search box (filters by code, title or category; matches show as a click-to-pick list; clears after a pick). Advisor Notes box is always visible under the map in both views - the Add Notes / Hide Notes button is gone; printing still only includes notes when there is text. -->
 <!-- VERSION: 9.8 - NEW: Flexible Core bucket rows get a "Choose option" expander (replacing View Prerequisites & Credits) with three ways to fill the slot: a Flexible Core course picked from the Courses list (grouped by Pathways category, built from the FC designations in prereqData), an "Any <category>" choice, or a free-text note. The choice shows inline next to the row name in the Advisor view and print, and in the Student view and print; saved per major in localStorage (flexChoices) and cleared by Clear Progress; the row's status box works as before. UI: "LaGuardia Community College | Department" line hidden on screen (prints as before); header announcements box removed (CSS kept); tab order now ... Compare Maps, Map Revisions, Updates; Map Revisions gains a "Curriculum Updates for Fall 2027" box (10 pending versions, Updated: September 1, 2027 per the table). -->
 <!-- VERSION: 9.7 - DATA: Degree Map Table (2,100 rows) and Program Elective Table (1,120 rows) refresh. Health Studies: Pre-Veterinary Technology gains SCH160 Health and Wellness in Semester 3 (was missing; Program Core now 29); Pre-OTA SCB204 and SSY230 moved from Flexible Core (required) to Program Core (Program Core now 30). New Media Technology Fall 2027; Pending version (LIF101 FYS, HUW112/163/161/162/125/269, HUN189, five NewMediaTechnologyCourse track slots with Digital Media / Entrepreneurship / Digital Journalism subgroups). Film & Television Fall 2027 resequenced (HUV150 Sem 2, HUV270 + Film & TV Course Sem 3, HUV250 Sem 4). Biology - General Fall 2027 Flex Core bucket back to Semester 4. Biotechnology MAT200 note reworded. -->
@@ -82,37 +83,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v9.9</title>
+    <title>LaGuardia Degree Map App v10.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         /* ============================================================================
            DESIGN TOKENS (LaGuardia Standard Design) — screen styling draws from these.
            Print CSS (@media print) and the on-screen Student view keep their own palette.
            ========================================================================== */
+        /* ============================================================================
+           DESIGN TOKENS (LaGuardia Standard Design, Mono). Light theme only.
+           The 9.x token names are kept as aliases so every rule resolves to the mono set.
+           ========================================================================== */
         :root {
-            --ink: #22253a;          /* primary text, dark heads, active tab */
-            --ink-soft: #565b76;     /* secondary text, labels */
-            --ink-faint: #8b8fa6;    /* tertiary text, hints, empty states */
-            --paper: #f7f4ee;        /* warm paper page background */
-            --paper-deep: #efeae0;   /* hover tint derived from paper */
-            --card: #ffffff;         /* card / panel surface */
-            --line: #e4dfd4;         /* hairline borders */
-            --accent: #b5482e;       /* primary — earthy red */
-            --accent-dark: #9c3c25;  /* primary, pressed/hover */
-            --accent-soft: #f3ddd6;  /* tinted bg for accent pills/badges */
-            --teal: #2e6e72;         /* secondary — teal */
-            --teal-soft: #d9e8e8;    /* tinted bg for teal pills/badges */
-            --gold: #c8922c;         /* tertiary — gold (use sparingly) */
-            --gold-deep: #8a6516;    /* readable gold text on tint */
-            --gold-soft: #f4ecd9;    /* tinted bg for gold pills/badges */
-            --green: #3f7d57;        /* status only — positive/success */
-            --green-soft: #dcecdf;   /* tinted bg for success badges */
-            --radius: 12px;
-            --shadow: 0 1px 2px rgba(34,37,58,.06), 0 6px 18px -8px rgba(34,37,58,.12);
-            --font-display: 'Fraunces', Georgia, serif;          /* headings only */
-            --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+            --paper: #ffffff;        /* page background */
+            --wash: #f4f4f3;         /* quiet fill: chips, table heads, section heads */
+            --ink: #141414;          /* primary text, primary buttons, active tab */
+            --muted: #5c5c5a;        /* secondary text, labels */
+            --faint: #8a8a87;        /* hints, empty states */
+            --line: #d6d6d3;         /* dividers inside a card */
+            --line-strong: #8a8a87;  /* card and panel frames */
+            --key: #0b5c7a;          /* the one accent: meaning only */
+            --key-soft: #e3eef2;
+            --ok: #2f6b45;     --ok-soft: #e3efe7;       /* status only */
+            --warn: #7a5a0c;   --warn-soft: #f1ede1;     /* status only */
+            --danger: #9a2f22; --danger-soft: #f4e3e0;   /* status only */
+            --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+            --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            /* aliases (9.x names) */
+            --card: var(--paper);
+            --paper-deep: var(--wash);
+            --ink-soft: var(--muted);
+            --ink-faint: var(--faint);
+            --accent: var(--ink);
+            --accent-dark: var(--ink);
+            --accent-soft: var(--wash);
+            --teal: var(--key);
+            --teal-soft: var(--key-soft);
+            --gold: var(--warn);
+            --gold-deep: var(--warn);
+            --gold-soft: var(--warn-soft);
+            --green: var(--ok);
+            --green-soft: var(--ok-soft);
+            --radius: 0;
+            --shadow: none;
+            --font-display: var(--font-body);
         }
 
         * {
@@ -126,15 +142,15 @@
             min-height: 100vh;
             font-family: var(--font-body);
             background-color: var(--paper);
-            background-image: radial-gradient(circle at 12% -10%, rgba(181,72,46,.05), transparent 40%),
-                              radial-gradient(circle at 95% 0%, rgba(46,110,114,.05), transparent 35%);
-            color: var(--ink);
             font-size: 15px;
             line-height: 1.55;
         }
         button, input, select, textarea { font-family: inherit; }
-        h1, h2, h3 { font-family: var(--font-display); }
-        .student-map h1, .student-map h2, .student-map h3 { font-family: inherit; }  /* student view keeps its own look */
+        h1, h2, h3 { font-family: var(--font-body); font-weight: 600; }
+        a { color: var(--key); }
+        :focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+        .print-legend, .ss-legend, .student-map .ss { font-family: var(--font-body), 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols2', sans-serif; }
+        .mono, .course-code-badge, .multi-option-badge, .course-link, .student-map .sp, .flex-code-print, .tag b, .sp b, .version-select, .program-status-badge, .map-metadata { font-family: var(--font-mono); }
         
         /* ---------- Header (standard: app name = h1; meta-box = Version / Released / Developed by) ---------- */
         .header {
@@ -146,7 +162,7 @@
             align-items: flex-end;
             gap: 18px 28px;
             flex-wrap: wrap;
-            border-bottom: 3px solid var(--ink);
+            border-bottom: 2px solid var(--ink);
             padding-bottom: 20px;
         }
 
@@ -157,16 +173,16 @@
         }
 
         .header h1 {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: clamp(28px, 3.6vw, 38px);
-            line-height: 1.05;
-            letter-spacing: -.5px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 30px;
+            line-height: 1.15;
+            letter-spacing: 0;
             color: var(--ink);
         }
 
         .header h1 .accent {
-            color: var(--accent);
+            color: var(--ink);
         }
 
         .header .subtitle {
@@ -201,10 +217,10 @@
         .header-updates-box {
             flex: 0 1 420px;
             background: var(--card);
-            border: 1px solid var(--line);
+            border: 1px solid var(--line-strong);
             border-left: 4px solid var(--teal);
-            border-radius: 10px;
-            box-shadow: var(--shadow);
+            border-radius: 0;
+            box-shadow: none;
             padding: 10px 16px;
             text-align: left;
         }
@@ -212,8 +228,8 @@
         .header-updates-title {
             font-weight: 700;
             font-size: 11.5px;
-            text-transform: uppercase;
-            letter-spacing: .07em;
+            text-transform: none;
+            letter-spacing: 0;
             color: var(--teal);
             margin-bottom: 5px;
         }
@@ -233,33 +249,33 @@
         /* ---------- Tabs (standard pill tabs) ---------- */
         .tabs {
             display: flex;
-            gap: 6px;
+            gap: 0;
             flex-wrap: wrap;
-            padding: 20px 28px 0;
+            margin: 20px 28px 0;
+            border-bottom: 1px solid var(--line-strong);
         }
 
         .tab-button {
             font-family: var(--font-body);
-            font-weight: 600;
-            font-size: 15px;
-            border: 1.5px solid var(--line);
-            background: var(--card);
-            color: var(--ink-soft);
-            padding: 9px 20px;
-            border-radius: 999px;
+            font-weight: 500;
+            font-size: 14px;
+            border: 1px solid transparent;
+            border-bottom: 0;
+            background: none;
+            color: var(--muted);
+            padding: 9px 18px;
+            border-radius: 0;
             cursor: pointer;
-            transition: .18s;
         }
 
         .tab-button:hover {
-            border-color: var(--ink-faint);
             color: var(--ink);
         }
 
         .tab-button.active {
             background: var(--ink);
             border-color: var(--ink);
-            color: #fff;
+            color: var(--paper);
         }
 
         .tab-content {
@@ -289,9 +305,9 @@
             width: 300px;
             min-width: 300px;
             background-color: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
+            border: 1px solid var(--line-strong);
+            border-radius: 0;
+            box-shadow: none;
             padding: 15px;
             overflow-y: auto;
             transition: width 0.3s, min-width 0.3s, padding 0.3s;
@@ -317,7 +333,7 @@
             margin-bottom: 10px;
             background: var(--paper);
             border: 1.5px solid var(--line);
-            border-radius: 8px;
+            border-radius: 0;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -336,7 +352,7 @@
             width: 100%;
             padding: 9px 11px;
             border: 1.5px solid var(--line);
-            border-radius: 8px;
+            border-radius: 0;
             font-size: 14px;
             background: #fff;
             color: var(--ink);
@@ -358,15 +374,15 @@
             font-weight: 700;
             color: var(--ink-soft);
             margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: .07em;
+            text-transform: none;
+            letter-spacing: 0;
         }
 
         .filter-select {
             width: 100%;
             padding: 7px 9px;
             border: 1.5px solid var(--line);
-            border-radius: 8px;
+            border-radius: 0;
             font-size: 13.5px;
             background: #fff;
             color: var(--ink);
@@ -381,7 +397,7 @@
             padding: 10px;
             margin-bottom: 5px;
             cursor: pointer;
-            border-radius: 5px;
+            border-radius: 0;
             transition: background-color 0.2s;
             font-size: 14px;
         }
@@ -407,24 +423,24 @@
             font-size: 9px;
             font-weight: 700;
             padding: 2px 6px;
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
-            letter-spacing: 0.3px;
+            letter-spacing: 0;
         }
         
-        .badge-pending { background: var(--gold-soft); color: var(--gold-deep); border: 1px solid var(--gold); }
+        .badge-pending { background: var(--warn-soft); color: var(--warn); border: 1px solid transparent; }
         
-        .badge-approved { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+        .badge-approved { background: var(--ok-soft); color: var(--ok); border: 1px solid transparent; }
         
-        .badge-new-program { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal); }
+        .badge-new-program { background: var(--key-soft); color: var(--key); border: 1px solid transparent; }
         
-        .badge-revised-name { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent); }
+        .badge-revised-name { background: var(--wash); color: var(--muted); border: 1px solid var(--line); }
         
-        .badge-fall2026 { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent); }
+        .badge-fall2026 { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .badge-effective { background: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); }
+        .badge-effective { background: var(--wash); color: var(--muted); border: 1px solid var(--line); }
         
-        .badge-degree-type { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-soft); }
+        .badge-degree-type { background: var(--wash); color: var(--muted); border: 1px solid var(--line); }
         
         .major-item.active .program-status-badge {
             opacity: 0.9;
@@ -446,7 +462,7 @@
             margin-top: 10px;
             background: var(--paper);
             border: 1px solid var(--line);
-            border-radius: 6px;
+            border-radius: 0;
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
@@ -474,7 +490,7 @@
             background: var(--paper);
             border: 1px solid var(--line);
             border-top: none;
-            border-radius: 0 0 6px 6px;
+            border-radius: 0;
             font-size: 13px;
             line-height: 1.6;
             color: var(--ink);
@@ -518,9 +534,9 @@
             overflow-y: auto;
             padding: 22px 26px;
             background-color: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
+            border: 1px solid var(--line-strong);
+            border-radius: 0;
+            box-shadow: none;
         }
         
         .map-header {
@@ -529,7 +545,7 @@
             border-bottom: 2px solid var(--line);
         }
         
-        .map-title { font-size: 1.7em; color: var(--ink); margin-bottom: 8px; letter-spacing: -.3px; }
+        .map-title { font-size: 1.7em; color: var(--ink); margin-bottom: 8px; letter-spacing: 0; }
         
         .map-details {
             display: none;   /* v9.8: "LaGuardia Community College | Department" shows in print only */
@@ -550,7 +566,7 @@
         .map-link {
             display: inline-block;
             margin-right: 20px;
-            color: var(--accent);
+            color: var(--key);
             text-decoration: none;
             font-size: 14px;
         }
@@ -559,12 +575,12 @@
             text-decoration: underline;
         }
         
-        .map-notes { margin-top: 15px; padding: 10px 14px; background-color: var(--gold-soft); border-left: 4px solid var(--gold); font-size: 14px; border-radius: 0 8px 8px 0; }
+        .map-notes { margin-top: 15px; padding: 10px 14px; background-color: var(--gold-soft); border-left: 4px solid var(--gold); font-size: 14px; border-radius: 0; }
         
         .semester-container {
             margin-bottom: 20px;
             background-color: var(--paper);
-            border-radius: 8px;
+            border-radius: 0;
             padding: 15px;
             border: 1px solid var(--line);
         }
@@ -577,7 +593,7 @@
             margin-left: -5px;
             padding-right: 5px;
             margin-right: -5px;
-            border-radius: 4px;
+            border-radius: 0;
         }
         
         .semester-toggle {
@@ -606,13 +622,13 @@
             margin-bottom: 10px;
             padding: 8px 10px;
             background-color: white;
-            border-radius: 5px;
+            border-radius: 0;
             border: 1px solid var(--line);
             transition: box-shadow 0.2s;
         }
         
         .course-item:hover {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: none;
         }
         
         .course-header {
@@ -626,7 +642,7 @@
             background-color: var(--ink);
             color: white;
             padding: 3px 8px;
-            border-radius: 12px;
+            border-radius: 0;
             font-size: 12px;
             font-weight: 600;
             min-width: 60px;
@@ -651,7 +667,7 @@
         a.course-link:hover .course-code-badge,
         a.course-link:hover .multi-option-badge {
             background-color: var(--accent);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: none;
         }
         
 
@@ -666,7 +682,7 @@
             border: 1px solid var(--teal-soft);
             color: var(--teal);
             padding: 6px 14px;
-            border-radius: 6px;
+            border-radius: 0;
             cursor: pointer;
             font-size: 0.85em;
             font-weight: 600;
@@ -697,8 +713,8 @@
             min-height: 100px;
             padding: 10px 12px;
             border: 1px solid var(--line);
-            border-radius: 6px;
-            font-family: Arial, sans-serif;
+            border-radius: 0;
+            font-family: var(--font-body);
             font-size: 0.9em;
             resize: vertical;
             box-sizing: border-box;
@@ -711,8 +727,8 @@
         .flex-choice small { color: var(--ink-soft); }
         .flex-choice em { color: var(--ink-soft); }
         .flex-chooser .flex-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
-        .flex-chooser label { width: 70px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
-        .flex-chooser select, .flex-chooser input { flex: 1; max-width: 520px; font-family: var(--font-body); font-size: 13.5px; padding: 6px 9px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+        .flex-chooser label { width: 70px; font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+        .flex-chooser select, .flex-chooser input { flex: 1; max-width: 520px; font-family: var(--font-body); font-size: 13.5px; padding: 6px 9px; border: 1.5px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); }
         .flex-chooser select:focus, .flex-chooser input:focus { outline: none; border-color: var(--accent); }
         .flex-chooser .flex-course-wrap { flex: 1; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
         .flex-chooser .flex-course-wrap select, .flex-chooser .flex-course-wrap input { max-width: none; }
@@ -726,46 +742,46 @@
         .advisor-notes-textarea:focus {
             outline: none;
             border-color: var(--teal-soft);
-            box-shadow: 0 0 0 2px rgba(144,202,249,0.3);
+            box-shadow: none;
         }
 
 
 
         /* ── Student view (v8.5) ──────────────────────────────────────────── */
-        .student-map { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 15px; color: var(--ink); background: #fff; padding: 20px 24px; border-radius: 8px; border: 1px solid var(--line); }
+        .student-map { font-family: var(--font-body); font-size: 15px; color: var(--ink); background: #fff; padding: 20px 24px; border-radius: 0; border: 1px solid var(--line-strong); }
         .student-map h1 { font-size: 23px; margin: 0 0 12px 0; color: var(--ink); }
         .student-map h1 .deg { font-weight: 400; color: var(--ink-soft); }
         .student-map table.map { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .student-map table.map td { width: 50%; vertical-align: top; border: 1px solid var(--line); padding: 0 10px 8px 10px; }
         .student-map .cell-title { font-weight: 700; margin: 0 -10px 6px -10px; padding: 4px 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .student-map .cell-title.courses { background: var(--accent-soft); color: var(--accent-dark); border-bottom: 2px solid var(--accent); }
-        .student-map .cell-title.todos { background: var(--teal-soft); color: var(--teal); border-bottom: 2px solid var(--teal); }
+        .student-map .cell-title.courses { background: var(--wash); color: var(--ink); border-bottom: 1px solid var(--ink); }
+        .student-map .cell-title.todos { background: var(--wash); color: var(--ink); border-bottom: 1px solid var(--ink); }
         .student-map ul { margin: 0; padding-left: 20px; } .student-map li { margin: 0 0 5px 0; line-height: 1.4; }
         .student-map .note { font-style: italic; color: var(--ink-soft); font-size: 13px; margin-left: 2px; }
-        .student-map a { color: var(--accent); }
-        .student-map .meta { margin: 10px 0 12px 0; background: var(--paper); padding: 6px 10px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .student-map a { color: var(--key); }
+        .student-map .meta { margin: 10px 0 12px 0; background: var(--paper); padding: 6px 10px; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .student-map .notes h2 { font-size: 18px; margin: 16px 0 6px 0; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
         .student-map .notes h3 { font-size: 16px; margin: 12px 0 2px 0; } .student-map .notes p { margin: 2px 0 6px 0; } .student-map .notes ul, .student-map .notes ol { margin: 2px 0 6px 0; }
         /* pills: same palette as the advisor view tags */
-        .student-map .sp { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #fff; vertical-align: 1px; margin-left: 4px; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .student-map .sp.req-rc { background: var(--teal); }
-        .student-map .sp.req-pc { background: var(--ink); }
-        .student-map .sp.req-fc { background: var(--green); }
-        .student-map .sp.req-fcreq { background: var(--accent); }
-        .student-map .sp.req-fcrec { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent); padding-top: 0; padding-bottom: 0; }
-        .student-map .sp.cap { background: var(--gold-deep); }
-        .student-map .sp.sess { background: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); padding-top: 0; padding-bottom: 0; }
+        .student-map .sp { display: inline-block; padding: 1px 7px; border-radius: 0; font-size: 11px; font-weight: 500; color: var(--ink); vertical-align: 1px; margin-left: 4px; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .student-map .sp.req-rc { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+        .student-map .sp.req-pc { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+        .student-map .sp.req-fc { background: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+        .student-map .sp.req-fcreq { background: var(--wash); color: var(--ink); border: 1px solid var(--line-strong); }
+        .student-map .sp.req-fcrec { background: var(--wash); color: var(--ink); border: 1px solid var(--line); padding-top: 0; padding-bottom: 0; }
+        .student-map .sp.cap { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+        .student-map .sp.sess { background: var(--paper); color: var(--muted); border: 1px solid var(--line); padding-top: 0; padding-bottom: 0; }
         /* v9.2 student status boxes */
         .student-map ul.ss-list { list-style: none; padding-left: 0; }
         .student-map ul.ss-list li { position: relative; padding-left: 24px; }
-        .student-map .ss { position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border: 1.5px solid var(--ink-faint); border-radius: 4px; background: #fff; cursor: pointer; font-size: 11px; line-height: 14px; text-align: center; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .student-map .ss { position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border: 1.5px solid var(--ink-faint); border-radius: 0; background: #fff; cursor: pointer; font-size: 11px; line-height: 14px; text-align: center; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .student-map .ss:hover { border-color: var(--accent); }
         .student-map .ss.take-next { background: var(--teal); border-color: var(--teal); } .student-map .ss.take-next::after { content: "★"; }
         .student-map .ss.in-progress { background: var(--gold); border-color: var(--gold); } .student-map .ss.in-progress::after { content: "◐"; }
         .student-map .ss.completed { background: var(--green); border-color: var(--green); } .student-map .ss.completed::after { content: "✔"; }
         .student-map li.completed > a, .student-map li.completed { text-decoration: none; }
         .student-map .ss-legend { font-size: 12px; color: var(--ink-soft); margin: -6px 0 8px 0; }
-        .view-mode-toggle.map-view-toggle .view-mode-btn.active { background: var(--accent); color: #fff; }
+        .view-mode-toggle.map-view-toggle .view-mode-btn.active { background: var(--ink); color: var(--paper); }
         /* Transfer & Career Journey */
         .tc-journey-toggle {
             display: flex;
@@ -773,17 +789,17 @@
             gap: 6px;
             padding: 8px 12px;
             margin-top: 10px;
-            background: var(--teal-soft);
-            border: 1px solid var(--teal-soft);
-            border-radius: 6px;
+            background: var(--wash);
+            border: 1px solid var(--line);
+            border-radius: 0;
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
-            color: var(--teal);
+            color: var(--ink);
             transition: background 0.2s;
         }
         .tc-journey-toggle:hover {
-            background: var(--teal-soft);
+            border-color: var(--line-strong);
         }
         .tc-journey-toggle .toggle-arrow {
             transition: transform 0.2s;
@@ -799,7 +815,7 @@
             background: var(--teal-soft);
             border: 1px solid var(--teal-soft);
             border-top: none;
-            border-radius: 0 0 6px 6px;
+            border-radius: 0;
             font-size: 12px;
             line-height: 1.5;
             color: var(--ink);
@@ -854,7 +870,7 @@
             font-size: 11px;
             font-weight: 700;
             padding: 2px 8px;
-            border-radius: 10px;
+            border-radius: 0;
             margin: 6px 0 2px 0;
         }
 
@@ -880,31 +896,33 @@
         
         .tag {
             padding: 2px 6px;
-            border-radius: 3px;
+            border-radius: 0;
             font-size: 10px;
             font-weight: 500;
-            text-transform: uppercase;
+            text-transform: none;
         }
         
-        .tag-requirements { background-color: var(--ink-soft); color: white; }
+        .tag-requirements { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
+        .tag b { font-weight: 500; font-size: 10.5px; margin-right: 5px; }
+        .tag:empty { display: none; }
         
-        .tag.required-core { background-color: var(--teal); color: white; }
+        .tag.required-core { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .tag.flexible-required { background-color: var(--accent); color: white; }
+        .tag.flexible-required { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line-strong); }
         
-        .tag.flexible-recommended { background-color: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent); }
+        .tag.flexible-recommended { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .tag.flexible-bucket { background-color: var(--green); color: white; }
+        .tag.flexible-bucket { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .tag.capstone { background-color: var(--gold-deep); color: white; }
+        .tag.capstone { background-color: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
         
-        .tag-capstone { background-color: var(--gold-deep); color: white; }
+        .tag-capstone { background-color: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
         
-        .tag.program-core { background-color: var(--ink); color: white; }
+        .tag.program-core { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .tag.program-core-fys { background-color: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal); }
+        .tag.program-core-fys { background-color: var(--wash); color: var(--ink); border: 1px solid var(--line); }
         
-        .tag.session { background-color: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); }
+        .tag.session { background-color: var(--paper); color: var(--muted); border: 1px solid var(--line); }
         
         .course-note {
             font-size: 11px;
@@ -938,7 +956,7 @@
             margin-top: 5px;
             padding: 6px 8px;
             background-color: var(--paper);
-            border-radius: 4px;
+            border-radius: 0;
             font-size: 12px;
         }
         
@@ -949,7 +967,7 @@
         .option-group {
             background-color: var(--teal-soft);
             padding: 8px 10px;
-            border-radius: 5px;
+            border-radius: 0;
             margin-bottom: 10px;
             border: 1px solid var(--teal-soft);
         }
@@ -980,7 +998,7 @@
             color: var(--ink-soft);
         }
         
-        .version-select { padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 12px; background: #fff; color: var(--ink); }
+        .version-select { padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 0; font-size: 12px; background: #fff; color: var(--ink); }
         
         /* Map metadata (Effective date, Updated date) */
         .map-metadata {
@@ -1010,7 +1028,7 @@
         .program-elective-container {
             background-color: white;
             border: 1px solid var(--line);
-            border-radius: 5px;
+            border-radius: 0;
             margin-bottom: 10px;
             overflow: hidden;
         }
@@ -1157,7 +1175,7 @@
             background-color: var(--ink);
             color: white;
             padding: 3px 8px;
-            border-radius: 12px;
+            border-radius: 0;
             font-size: 11px;
             font-weight: 600;
             margin-right: 4px;
@@ -1184,9 +1202,9 @@
         }
         
         /* Pre/Co-Req List Tab Styles */
-        .prereq-list-container { max-width: 1260px; margin: 0 auto; padding: 20px 22px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .prereq-list-container { max-width: 1260px; margin: 0 auto; padding: 20px 22px; overflow-x: auto; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
-        .prereq-search { width: 100%; max-width: 500px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; background: #fff; color: var(--ink); margin-bottom: 18px; }
+        .prereq-search { width: 100%; max-width: 500px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 0; font-size: 15px; background: #fff; color: var(--ink); margin-bottom: 18px; }
         
         .prereq-filter-row th {
             padding: 4px 8px;
@@ -1198,7 +1216,7 @@
             box-sizing: border-box;
             padding: 5px 8px;
             border: 1px solid var(--line);
-            border-radius: 4px;
+            border-radius: 0;
             font-size: 13px;
             font-weight: normal;
             background: white;
@@ -1239,9 +1257,10 @@
             margin-bottom: 0;
         }
         
-        .prereq-table { width: 100%; border-collapse: collapse; background-color: white; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+        .prereq-table { width: 100%; border-collapse: collapse; background-color: white; border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
         
-        .prereq-table th { background-color: var(--ink); color: white; padding: 12px; text-align: left; font-weight: 600; position: sticky; top: 0; font-size: 13.5px; }
+        .prereq-table th { background-color: var(--wash); color: var(--muted); padding: 12px; text-align: left; font-weight: 600; position: sticky; top: 0; font-size: 12px; border-bottom: 1px solid var(--line-strong); }
+        .prereq-table td:first-child { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
         
         .prereq-table thead tr:first-child th {
             height: 45px;
@@ -1283,7 +1302,7 @@
             font-size: 14px;
         }
         
-        .quick-print-controls { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .quick-print-controls { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .quick-print-filters {
             display: flex;
@@ -1296,7 +1315,7 @@
             color: var(--ink);
         }
         
-        .quick-print-filters select { padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; background: #fff; color: var(--ink); min-width: 200px; }
+        .quick-print-filters select { padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 0; font-size: 14px; background: #fff; color: var(--ink); min-width: 200px; }
         
         .quick-print-actions {
             display: flex;
@@ -1347,7 +1366,7 @@
             background-color: var(--accent);
             color: white;
             border: none;
-            border-radius: 999px;
+            border-radius: 0;
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
@@ -1363,7 +1382,7 @@
             cursor: not-allowed;
         }
         
-        .quick-print-list { max-height: 500px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .quick-print-list { max-height: 500px; overflow-y: auto; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .quick-print-item {
             display: flex;
@@ -1411,7 +1430,7 @@
         .quick-print-item-version {
             background-color: var(--line);
             padding: 2px 8px;
-            border-radius: 10px;
+            border-radius: 0;
             font-size: 11px;
             color: var(--ink-soft);
             margin-left: 8px;
@@ -1441,7 +1460,7 @@
             font-size: 14px;
         }
         
-        .compare-maps-selectors { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 15px; padding: 15px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .compare-maps-selectors { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 15px; padding: 15px 18px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .compare-selector {
             display: flex;
@@ -1457,14 +1476,14 @@
             font-size: 14px;
         }
         
-        .compare-selector select { padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 14px; background: #fff; color: var(--ink); }
+        .compare-selector select { padding: 10px; border: 1.5px solid var(--line); border-radius: 0; font-size: 14px; background: #fff; color: var(--ink); }
         
         .compare-btn {
             padding: 10px 25px;
             background: var(--accent);
             color: white;
             border: none;
-            border-radius: 999px;
+            border-radius: 0;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -1475,7 +1494,7 @@
             background: var(--accent-dark);
         }
         
-        .compare-legend { display: flex; gap: 20px; margin-bottom: 15px; padding: 10px 15px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .compare-legend { display: flex; gap: 20px; margin-bottom: 15px; padding: 10px 15px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .legend-item {
             display: flex;
@@ -1487,7 +1506,7 @@
         .legend-color {
             width: 16px;
             height: 16px;
-            border-radius: 3px;
+            border-radius: 0;
         }
         
         .legend-match {
@@ -1511,7 +1530,7 @@
             text-align: center;
             padding: 60px 20px;
             background: var(--paper);
-            border-radius: 8px;
+            border-radius: 0;
             color: var(--ink-soft);
         }
         
@@ -1523,7 +1542,7 @@
         .compare-map-panel {
             background: white;
             border: 1px solid var(--line);
-            border-radius: 8px;
+            border-radius: 0;
             overflow: hidden;
         }
         
@@ -1553,7 +1572,7 @@
             font-size: 13px;
             padding: 6px 10px;
             background: var(--line);
-            border-radius: 4px;
+            border-radius: 0;
             margin-bottom: 8px;
             color: var(--ink);
         }
@@ -1561,7 +1580,7 @@
         .compare-course {
             padding: 6px 10px;
             margin-bottom: 4px;
-            border-radius: 4px;
+            border-radius: 0;
             font-size: 13px;
             display: flex;
             align-items: flex-start;
@@ -1593,7 +1612,7 @@
             font-size: 11px;
             padding: 2px 6px;
             background: rgba(0,0,0,0.1);
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
         }
         
@@ -1615,7 +1634,7 @@
             padding: 10px 15px;
             background: var(--teal-soft);
             border: 1px solid var(--teal);
-            border-radius: 6px;
+            border-radius: 0;
             margin-bottom: 15px;
             font-size: 14px;
         }
@@ -1637,7 +1656,7 @@
         .compare-elective-summary {
             background: var(--green-soft);
             border: 1px solid var(--green);
-            border-radius: 8px;
+            border-radius: 0;
             padding: 12px 15px;
             margin-top: 12px;
         }
@@ -1655,7 +1674,7 @@
             margin-bottom: 8px;
             padding: 8px 10px;
             background: white;
-            border-radius: 4px;
+            border-radius: 0;
             border: 1px solid var(--green-soft);
         }
         
@@ -1691,7 +1710,7 @@
             background: var(--green-soft);
             padding: 4px 8px;
             margin: 6px 0 4px 0;
-            border-radius: 3px;
+            border-radius: 0;
         }
         
         .compare-elective-subgroup-header:first-child {
@@ -1700,9 +1719,9 @@
         }
         
         /* Compare Sub-Tab Toggles */
-        .compare-sub-tabs { display: flex; gap: 4px; margin-bottom: 20px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px; width: fit-content; }
+        .compare-sub-tabs { display: flex; gap: 4px; margin-bottom: 20px; border: 1px solid var(--line); background: var(--card); border-radius: 0; padding: 3px; width: fit-content; }
         
-        .compare-sub-tab { padding: 8px 22px; font-size: 14px; font-weight: 600; border: none; border-radius: 999px; cursor: pointer; background: transparent; color: var(--ink-soft); transition: all 0.2s; font-family: inherit; }
+        .compare-sub-tab { padding: 8px 22px; font-size: 14px; font-weight: 600; border: none; border-radius: 0; cursor: pointer; background: transparent; color: var(--ink-soft); transition: all 0.2s; font-family: inherit; }
         
         .compare-sub-tab:hover {
             background: var(--line);
@@ -1721,7 +1740,7 @@
         }
         
         /* Compare Versions Styles */
-        .version-compare-legend { display: flex; gap: 16px; margin-bottom: 15px; padding: 10px 15px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .version-compare-legend { display: flex; gap: 16px; margin-bottom: 15px; padding: 10px 15px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .version-legend-item {
             display: flex;
@@ -1733,7 +1752,7 @@
         .version-legend-color {
             width: 16px;
             height: 16px;
-            border-radius: 3px;
+            border-radius: 0;
         }
         
         .version-legend-new { background: var(--green-soft); border: 1px solid var(--green); }
@@ -1742,9 +1761,9 @@
         
         .version-legend-moved { background: var(--teal-soft); border: 1px solid var(--teal); }
         
-        .version-legend-modmoved { background: var(--teal-soft); border: 1px solid var(--ink); }
+        .version-legend-modmoved { background: var(--warn-soft); border: 1px solid var(--warn); }
         
-        .version-legend-removed { background: #fff; border: 1px solid var(--accent); color: var(--accent); font-size: 11px; }
+        .version-legend-removed { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); font-size: 11px; }
         
         .version-legend-unchanged { background: #fff; border: 1px solid var(--line); }
         
@@ -1761,7 +1780,7 @@
             padding: 10px 15px;
             background: var(--teal-soft);
             border: 1px solid var(--teal);
-            border-radius: 6px;
+            border-radius: 0;
             font-size: 13px;
             flex-wrap: wrap;
         }
@@ -1778,20 +1797,20 @@
         
         .version-stat-value {
             font-weight: 600;
-            border-radius: 4px;
+            border-radius: 0;
             padding: 1px 8px;
         }
         
         .version-stat-new { background: var(--green-soft); color: var(--green); }
         .version-stat-modified { background: var(--gold-soft); color: var(--gold-deep); }
         .version-stat-moved { background: var(--teal-soft); color: var(--teal); }
-        .version-stat-modmoved { background: var(--teal-soft); color: var(--ink); }
-        .version-stat-removed { background: var(--accent-soft); color: var(--accent-dark); }
+        .version-stat-modmoved { background: var(--warn-soft); color: var(--warn); }
+        .version-stat-removed { background: var(--danger-soft); color: var(--danger); }
         
         .version-panel {
             background: white;
             border: 1px solid var(--line);
-            border-radius: 8px;
+            border-radius: 0;
             overflow: hidden;
         }
         
@@ -1800,9 +1819,9 @@
             color: white;
         }
         
-        .version-panel-header.old-version { background: var(--ink-soft); }
+        .version-panel-header.old-version { background: var(--muted); }
         
-        .version-panel-header.new-version { background: var(--accent); }
+        .version-panel-header.new-version { background: var(--ink); }
         
         .version-panel-title {
             font-size: 16px;
@@ -1828,7 +1847,7 @@
             font-size: 13px;
             padding: 6px 10px;
             background: var(--line);
-            border-radius: 4px;
+            border-radius: 0;
             margin-bottom: 8px;
             color: var(--ink);
         }
@@ -1836,7 +1855,7 @@
         .version-course {
             padding: 6px 10px;
             margin-bottom: 4px;
-            border-radius: 4px;
+            border-radius: 0;
             font-size: 13px;
             display: flex;
             align-items: flex-start;
@@ -1856,9 +1875,9 @@
         
         .version-course.moved-course { background: var(--teal-soft); border: 1px solid var(--teal); color: var(--teal); }
         
-        .version-course.modmoved-course { background: var(--teal-soft); border: 1px solid var(--ink); color: var(--ink); }
+        .version-course.modmoved-course { background: var(--warn-soft); border: 1px solid var(--warn); color: var(--ink); }
         
-        .version-course.removed-course { background: #fff; border: 1px solid var(--accent); color: var(--accent); }
+        .version-course.removed-course { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
         
         /* Version Comparison - Program Electives Section */
         .version-electives-section {
@@ -1874,7 +1893,7 @@
             margin-bottom: 10px;
             padding: 6px 10px;
             background: var(--paper);
-            border-radius: 4px;
+            border-radius: 0;
         }
         
         .version-elective-group {
@@ -1882,7 +1901,7 @@
             padding: 8px 10px;
             background: var(--paper);
             border: 1px solid var(--line);
-            border-radius: 6px;
+            border-radius: 0;
         }
         
         .version-elective-group:last-child {
@@ -1905,7 +1924,7 @@
             background: var(--line);
             padding: 3px 8px;
             margin: 6px 0 4px 0;
-            border-radius: 3px;
+            border-radius: 0;
         }
         
         .version-elective-subgroup-header:first-child {
@@ -1918,7 +1937,7 @@
             gap: 6px;
             padding: 3px 6px;
             font-size: 12px;
-            border-radius: 3px;
+            border-radius: 0;
             margin: 2px 0;
         }
         
@@ -1930,7 +1949,7 @@
         
         .version-elective-item.modified-elective { background: var(--gold-soft); color: var(--ink); }
         
-        .version-elective-item.removed-elective { background: #fff; border: 1px solid var(--accent); color: var(--accent); }
+        .version-elective-item.removed-elective { background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger); }
         
         .version-elective-item .version-change-badge {
             font-size: 9px;
@@ -1960,7 +1979,7 @@
             font-size: 11px;
             padding: 2px 6px;
             background: rgba(0,0,0,0.08);
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
         }
         
@@ -1968,7 +1987,7 @@
             font-size: 11px;
             padding: 2px 6px;
             background: rgba(0,0,0,0.08);
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
         }
         
@@ -1993,7 +2012,7 @@
             background: var(--teal-soft);
             color: var(--teal);
             border: 1px solid var(--teal-soft);
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
             font-weight: 600;
         }
@@ -2003,7 +2022,7 @@
             padding: 2px 6px;
             background: var(--gold-deep);
             color: white;
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
             font-weight: 600;
         }
@@ -2013,7 +2032,7 @@
             padding: 2px 6px;
             background: var(--gold-deep);
             color: white;
-            border-radius: 3px;
+            border-radius: 0;
             white-space: nowrap;
             font-weight: 600;
             margin-left: 4px;
@@ -2022,7 +2041,7 @@
         .version-change-badge {
             font-size: 10px;
             padding: 1px 6px;
-            border-radius: 3px;
+            border-radius: 0;
             font-weight: 600;
             white-space: nowrap;
         }
@@ -2030,10 +2049,10 @@
         .badge-new { background: var(--green); color: white; }
         .badge-modified { background: var(--gold-deep); color: white; }
         .badge-moved { background: var(--teal); color: white; }
-        .badge-modmoved { background: var(--ink); color: white; }
-        .badge-removed { background: var(--accent); color: white; }
+        .badge-modmoved { background: var(--warn); color: white; }
+        .badge-removed { background: var(--danger); color: white; }
         
-        .version-same-program-message { grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; color: var(--ink-soft); }
+        .version-same-program-message { grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 0; color: var(--ink-soft); }
         
         .version-same-program-message h3 { margin-bottom: 8px; color: var(--gold-deep); }
         
@@ -2073,12 +2092,12 @@
             background-color: var(--accent);
             color: white;
             border: none;
-            border-radius: 999px;
+            border-radius: 0;
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
             transition: background-color 0.2s;
-            box-shadow: var(--shadow);
+            box-shadow: none;
         }
         
         .action-button:hover {
@@ -2093,7 +2112,7 @@
         .course-status {
             width: 22px;
             height: 22px;
-            border-radius: 4px;
+            border-radius: 0;
             border: 2px solid var(--line);
             background-color: white;
             margin-right: 8px;
@@ -2109,7 +2128,7 @@
         
         .course-status:hover {
             transform: scale(1.1);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: none;
         }
         
         /* Not Started - empty box */
@@ -2144,7 +2163,7 @@
         }
         
         /* Status Legend */
-        .status-legend { display: flex; gap: 16px; padding: 10px 15px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+        .status-legend { display: flex; gap: 16px; padding: 10px 15px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 0; margin-bottom: 15px; flex-wrap: wrap; align-items: center; font-size: 12px; }
         
         .status-legend-title {
             font-weight: 600;
@@ -2160,7 +2179,7 @@
         .legend-icon {
             width: 18px;
             height: 18px;
-            border-radius: 3px;
+            border-radius: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -2189,7 +2208,7 @@
             background-color: var(--ink);
             color: white;
             padding: 3px 8px;
-            border-radius: 12px;
+            border-radius: 0;
             font-size: 11px;
             font-weight: 600;
             margin-right: 4px;
@@ -2198,14 +2217,14 @@
         
         /* Print Styles - COMPACT VERSION */
         /* VIEW MODE TOGGLE - New Feature */
-        .view-controls { display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-bottom: 15px; padding: 10px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+        .view-controls { display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-bottom: 15px; padding: 10px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 0; }
 
         .view-mode-toggle {
             display: flex;
             gap: 4px;
             background-color: var(--paper);
             border: 1px solid var(--line);
-            border-radius: 999px;
+            border-radius: 0;
             padding: 3px;
         }
 
@@ -2216,7 +2235,7 @@
             color: var(--ink-soft);
             font-weight: 600;
             cursor: pointer;
-            border-radius: 999px;
+            border-radius: 0;
             font-size: 13px;
             transition: all 0.2s;
         }
@@ -2230,7 +2249,7 @@
             color: var(--ink-soft);
             font-weight: 600;
             cursor: pointer;
-            border-radius: 999px;
+            border-radius: 0;
             font-size: 13px;
             transition: all 0.2s;
         }
@@ -2286,7 +2305,7 @@
         body.compact-view .semester-container {
             margin-bottom: 10px;
             padding: 8px;
-            border-radius: 6px;
+            border-radius: 0;
         }
         
         body.compact-view .semester-header {
@@ -2298,7 +2317,7 @@
         body.compact-view .course-item {
             margin-bottom: 4px;
             padding: 4px 6px;
-            border-radius: 3px;
+            border-radius: 0;
         }
         
         body.compact-view .course-code-badge {
@@ -2411,7 +2430,7 @@
         body.ultra-compact-view .semester-container {
             margin-bottom: 6px;
             padding: 5px;
-            border-radius: 4px;
+            border-radius: 0;
             background-color: var(--paper);
         }
         
@@ -2425,7 +2444,7 @@
         body.ultra-compact-view .course-item {
             margin-bottom: 2px;
             padding: 2px 4px;
-            border-radius: 2px;
+            border-radius: 0;
             font-size: 11px;
         }
 
@@ -2433,7 +2452,7 @@
             font-size: 9px;
             padding: 1px 4px;
             min-width: 40px;
-            border-radius: 8px;
+            border-radius: 0;
         }
         
         body.ultra-compact-view .course-name {
@@ -2447,7 +2466,7 @@
         body.ultra-compact-view .tag {
             padding: 0px 3px;
             font-size: 7px;
-            border-radius: 2px;
+            border-radius: 0;
         }
         
         body.ultra-compact-view .course-note {
@@ -2474,7 +2493,7 @@
         body.ultra-compact-view .option-group {
             padding: 3px 4px;
             margin-bottom: 4px;
-            border-radius: 3px;
+            border-radius: 0;
         }
 
         body.ultra-compact-view .option-group-header {
@@ -2493,14 +2512,14 @@
             font-size: 8px;
             margin-right: 2px;
             margin-bottom: 1px;
-            border-radius: 8px;
+            border-radius: 0;
         }
 
         /* ---------- v9.0 print reset: the Standard Design is screen-only. These rules sit BEFORE the main
            @media print block so that block still wins; they undo the screen-only paper/card/font changes. ---------- */
         @media print {
             html, body { background: #fff !important; background-image: none !important; color: #000; }
-            body { font-family: Arial, sans-serif; }
+            body { font-family: var(--font-body); }
             h1, h2, h3, .semester-header, .map-title { font-family: inherit; }
             body { line-height: 1.6; }
             .tab-content { padding: 20px; }
@@ -2542,7 +2561,7 @@
                 font-size: 10pt;
                 margin: 0;
                 padding: 0;
-                font-family: Arial, sans-serif;
+                font-family: var(--font-body);
             }
             
             /* Hide everything we don't need EXCEPT map-links for print */
@@ -2978,7 +2997,7 @@
                 background: none !important;
                 color: #000 !important;
                 margin: 0 2px !important;
-                border-radius: 2px !important;
+                border-radius: 0!important;
             }
             
             /* Notes inline */
@@ -3038,7 +3057,7 @@
             body.student-view .print-electives-summary,
             body.student-view .print-legend,
             body.student-view .view-controls { display: none !important; }
-            body.student-view .student-map { border: none !important; border-radius: 0 !important; padding: 0.25in !important; font-size: 10pt !important; }
+            body.student-view .student-map { border: none !important; border-radius: 0!important; padding: 0.25in !important; font-size: 10pt !important; }
             body.student-view .student-map h1 { font-size: 15pt !important; }
             body.student-view .student-map .sp { font-size: 10px !important; } body.student-view .student-map .note { font-size: 9pt !important; } body.student-view .student-map .notes h2 { font-size: 12pt !important; } body.student-view .student-map .notes h3 { font-size: 10.5pt !important; } body.student-view .student-map li { margin-bottom: 2px !important; line-height: 1.3 !important; }
             body.student-view .student-map a { color: #000 !important; text-decoration: none !important; }
@@ -3054,7 +3073,7 @@
             .student-map .notes h2, .student-map .notes h3 { break-after: avoid; page-break-after: avoid; }
             .student-map .notes p, .student-map .notes li { break-inside: avoid; page-break-inside: avoid; }
             /* Quick Print student version: one map per page, same look */
-            body.batch-print-mode .batch-print-map.student-map { border: none !important; border-radius: 0 !important; padding: 0.25in !important; font-size: 10pt !important; page-break-after: always; }
+            body.batch-print-mode .batch-print-map.student-map { border: none !important; border-radius: 0!important; padding: 0.25in !important; font-size: 10pt !important; page-break-after: always; }
             body.batch-print-mode .batch-print-map.student-map:last-child { page-break-after: auto; }
             body.batch-print-mode .batch-print-map.student-map h1 { font-size: 15pt !important; }
             body.batch-print-mode .batch-print-map.student-map .sp { font-size: 10px !important; } body.batch-print-mode .batch-print-map.student-map .note { font-size: 9pt !important; } body.batch-print-mode .batch-print-map.student-map .notes h2 { font-size: 12pt !important; } body.batch-print-mode .batch-print-map.student-map .notes h3 { font-size: 10.5pt !important; } body.batch-print-mode .batch-print-map.student-map li { margin-bottom: 2px !important; line-height: 1.3 !important; }
@@ -3304,7 +3323,7 @@
                 page-break-before: always !important;
                 padding: 16px 0;
                 font-size: 9pt;
-                font-family: Arial, sans-serif;
+                font-family: var(--font-body);
             }
             body.batch-print-mode .batch-print-tc-page:last-child {
                 page-break-after: avoid;
@@ -3457,7 +3476,7 @@
                 font-size: 7pt;
                 font-weight: 700;
                 padding: 0 3px;
-                border-radius: 2px;
+                border-radius: 0;
                 margin-left: 4px;
             }
             
@@ -3499,7 +3518,7 @@
                 padding: 4px 8px;
                 background: #f5f5f5;
                 border: 1px solid #ddd;
-                border-radius: 4px;
+                border-radius: 0;
                 margin-bottom: 10px;
                 flex-wrap: wrap;
             }
@@ -3640,7 +3659,7 @@
             }
             .advisor-notes-print {
                 display: block !important;
-                font-family: Arial, sans-serif !important;
+                font-family: var(--font-body)!important;
                 font-size: 10pt !important;
                 line-height: 1.5 !important;
                 color: #000 !important;
@@ -3665,7 +3684,7 @@
                 page-break-before: always !important;
                 padding-top: 16px;
                 font-size: 10pt;
-                font-family: Arial, sans-serif;
+                font-family: var(--font-body);
             }
             /* When advisor notes have content, T&C flows immediately after on the same page */
             body:has(.advisor-notes-section.has-content) .tc-journey-print-page {
@@ -3745,13 +3764,14 @@
             padding: 20px;
         }
         
-        .updates-intro { color: var(--ink-soft); font-size: 14px; margin-bottom: 25px; line-height: 1.6; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; }
+        .updates-intro { color: var(--ink-soft); font-size: 14px; margin-bottom: 25px; line-height: 1.6; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0; }
         
-        .update-entry { margin-bottom: 30px; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .update-entry { margin-bottom: 30px; overflow: hidden; background: var(--card); border: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
         
         .update-entry-header {
-            background: var(--accent);
-            color: white;
+            background: var(--wash);
+            color: var(--ink);
+            border-bottom: 1px solid var(--line);
             padding: 12px 18px;
             font-size: 16px;
             font-weight: 700;
@@ -3784,19 +3804,19 @@
             color: var(--ink);
             padding: 6px 10px;
             background: var(--paper);
-            border-radius: 4px;
+            border-radius: 0;
             margin-bottom: 8px;
         }
         
         /* Updates log (v8.8) */
         .upd-program { margin-bottom: 14px; }
         .upd-program:last-child { margin-bottom: 0; }
-        .upd-program-head { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; color: var(--ink); padding: 6px 10px; background: var(--paper); border-radius: 4px; margin-bottom: 8px; }
+        .upd-program-head { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; color: var(--ink); padding: 6px 10px; background: var(--paper); border-radius: 0; margin-bottom: 8px; }
         .upd-items { margin: 0; padding-left: 28px; font-size: 13px; line-height: 1.5; }
         .upd-items li { margin-bottom: 5px; }
         .upd-before { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--accent); }
         .upd-arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
-        .upd-note { list-style: none; margin-left: -18px; padding: 6px 10px; background: var(--gold-soft); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; font-style: italic; color: var(--ink-soft); }
+        .upd-note { list-style: none; margin-left: -18px; padding: 6px 10px; background: var(--gold-soft); border-left: 3px solid var(--gold); border-radius: 0; font-style: italic; color: var(--ink-soft); }
         .upd-items a { color: var(--teal); }
         .upd-empty { color: var(--ink-soft); font-size: 14px; padding: 20px; text-align: center; }
 
@@ -3831,20 +3851,16 @@
         .update-link {
             font-size: 11px;
             padding: 3px 8px;
-            border-radius: 4px;
+            border-radius: 0;
             text-decoration: none;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
         
-        .update-link-map { background: var(--teal-soft); color: var(--teal); }
+        .update-link-map, .update-link-compare { background: none; color: var(--ink); border: 1px solid var(--line-strong); }
         
-        .update-link-map:hover { background: var(--teal); color: #fff; }
-        
-        .update-link-compare { background: var(--gold-soft); color: var(--gold-deep); }
-        
-        .update-link-compare:hover { background: var(--gold-deep); color: #fff; }
+        .update-link-map:hover, .update-link-compare:hover { background: var(--wash); }
         
         .empty-state { text-align: center; padding: 60px 20px; color: var(--ink-faint); }
         
@@ -3866,7 +3882,7 @@
             height: 40px;
             border: 4px solid var(--line);
             border-top: 4px solid var(--accent);
-            border-radius: 50%;
+            border-radius: 0;
             animation: spin 1s linear infinite;
         }
         
@@ -3886,7 +3902,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.9</span>
+                    <b>Version:</b><span>10.0</span>
                     <b>Released:</b><span>December 4, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -3906,7 +3922,7 @@
         <div class="degree-maps-container">
             <div class="left-panel" id="left-panel">
                 <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Hide program list">◀</button>
-                <input type="text" class="search-box" placeholder="🔍 Search for a major..." id="major-search">
+                <input type="text" class="search-box" placeholder="Search for a major..." id="major-search">
                 
                 <div class="filter-section">
                     <h3>Filter by Degree Type</h3>
@@ -3929,7 +3945,7 @@
             
             <div class="map-viewer" id="map-viewer">
                 <div class="empty-state">
-                    <h2>👈 Select a Degree Map</h2>
+                    <h2>Select a Degree Map</h2>
                     <p>Choose a major from the list to view its degree map</p>
                 </div>
             </div>
@@ -3940,8 +3956,8 @@
         </div>
         
         <div class="action-buttons" style="display: none;" id="map-actions">
-            <button class="action-button" onclick="clearProgress()">🔄 Clear Progress</button>
-            <button class="action-button" onclick="printMap()" title="Prints the map in whichever view is active (Advisor or Student)">🖨 Print Map</button>
+            <button class="action-button" onclick="clearProgress()">Clear Progress</button>
+            <button class="action-button" onclick="printMap()" title="Prints the map in whichever view is active (Advisor or Student)">Print Map</button>
         </div>
         
         <!-- (v8.5) Transfer & Career Journey print page removed from advisor prints; the Student view/print carries it -->
@@ -3949,7 +3965,7 @@
     
     <div id="prereq-list" class="tab-content">
         <div class="prereq-list-container">
-            <input type="text" class="prereq-search" placeholder="🔍 Search by course code or name..." id="prereq-search">
+            <input type="text" class="prereq-search" placeholder="Search by course code or name..." id="prereq-search">
             <table class="prereq-table" id="prereq-table">
                 <thead>
                     <tr>
@@ -3981,7 +3997,7 @@
     <div id="quick-print" class="tab-content">
         <div class="quick-print-container">
             <div class="quick-print-header">
-                <h2>🖨️ Quick Print - Select Degree Maps</h2>
+                <h2>Quick Print - Select Degree Maps</h2>
                 <p>Select one or more degree maps to print. Each map will print on a separate page. Choose the Advisor version (detailed, with elective pages) or the Student version (one-page map with Transfer &amp; Career To Dos and notes).</p>
             </div>
             
@@ -4005,7 +4021,7 @@
                         Select All
                     </label>
                     <span class="selection-count" id="quick-print-count">0 selected</span>
-                    <button class="quick-print-btn" onclick="printSelectedMaps()">🖨️ Print Selected</button>
+                    <button class="quick-print-btn" onclick="printSelectedMaps()">Print Selected</button>
                 </div>
             </div>
             
@@ -4018,7 +4034,7 @@
     <div id="compare-maps" class="tab-content">
         <div class="compare-maps-container">
             <div class="compare-maps-header">
-                <h2>📊 Compare Degree Maps</h2>
+                <h2>Compare Degree Maps</h2>
             </div>
             
             <div class="compare-sub-tabs">
@@ -4046,7 +4062,7 @@
                     </div>
                     
                     <button class="compare-btn" onclick="renderComparison()">Compare</button>
-                    <button class="compare-btn" id="print-compare-programs-btn" style="display: none; background: var(--ink);" onclick="printComparePrograms()">🖨️ Print</button>
+                    <button class="compare-btn" id="print-compare-programs-btn" style="display: none; background: var(--ink);" onclick="printComparePrograms()">Print</button>
                 </div>
                 
                 <div class="compare-legend">
@@ -4056,7 +4072,7 @@
                 
                 <div class="compare-maps-view" id="compare-maps-view">
                     <div class="compare-empty-state">
-                        <h3>👆 Select two maps to compare</h3>
+                        <h3>Select two maps to compare</h3>
                         <p>Choose a different program from each dropdown above to see them side-by-side.</p>
                     </div>
                 </div>
@@ -4087,7 +4103,7 @@
                     </div>
                     
                     <button class="compare-btn" onclick="renderVersionComparison()">Compare Versions</button>
-                    <button class="compare-btn" id="print-compare-versions-btn" style="display: none; background: var(--ink);" onclick="printCompareVersions()">🖨️ Print</button>
+                    <button class="compare-btn" id="print-compare-versions-btn" style="display: none; background: var(--ink);" onclick="printCompareVersions()">Print</button>
                 </div>
                 
                 <div class="version-compare-legend">
@@ -4101,7 +4117,7 @@
                 
                 <div class="version-compare-view" id="version-compare-view">
                     <div class="compare-empty-state">
-                        <h3>👆 Select a program to compare versions</h3>
+                        <h3>Select a program to compare versions</h3>
                         <p>Only programs with updated versions are shown in the dropdown.</p>
                     </div>
                 </div>
@@ -11907,7 +11923,7 @@ var prereqData = [
             const noteId = 'extended-note-' + majorCode;
             return `
                 <div class="extended-notes-toggle" onclick="toggleExtendedNotes('${noteId}', this)">
-                    <span class="toggle-arrow">▶</span> 📋 Degree Map Notes
+                    <span class="toggle-arrow">▶</span> Degree Map Notes
                 </div>
                 <div class="extended-notes-content" id="${noteId}">
                     ${inner}
@@ -11969,7 +11985,7 @@ var prereqData = [
             var toggle = document.createElement('div');
             toggle.className = 'tc-journey-toggle';
             toggle.onclick = function() { toggleTCJourney(this); };
-            toggle.innerHTML = '<span class="toggle-arrow">\u25B6</span> \uD83D\uDE80 Transfer & Career Journey';
+            toggle.innerHTML = '<span class="toggle-arrow">\u25B6</span> Transfer & Career Journey';
 
             var content = document.createElement('div');
             content.className = 'tc-journey-content';
@@ -12244,10 +12260,10 @@ var prereqData = [
                         <div class="map-detail-item"><strong>LaGuardia Community College | Department:</strong> ${majorInfo.Department}</div>
                     </div>
                     <div class="map-links">
-                        ${majorInfo.ProgramWebsite ? `<a href="${majorInfo.ProgramWebsite}" class="map-link program-website" target="_blank">📌 Program Website</a>` : ''}
-                        ${majorInfo.CollegeCatalogue ? `<a href="${majorInfo.CollegeCatalogue}" class="map-link catalog-link" target="_blank">📖 College Catalogue</a>` : ''}
+                        ${majorInfo.ProgramWebsite ? `<a href="${majorInfo.ProgramWebsite}" class="map-link program-website" target="_blank">Program Website</a>` : ''}
+                        ${majorInfo.CollegeCatalogue ? `<a href="${majorInfo.CollegeCatalogue}" class="map-link catalog-link" target="_blank">College Catalogue</a>` : ''}
                     </div>
-                    ${majorInfo.Note ? `<div class="map-notes">📝 <strong>Note:</strong> ${majorInfo.Note}</div>` : ''}
+                    ${majorInfo.Note ? `<div class="map-notes"><strong>Note:</strong> ${majorInfo.Note}</div>` : ''}
                     ${getExtendedNotesHtml(majorInfo.MajorCode)}
                 </div>
                 
@@ -12282,7 +12298,7 @@ var prereqData = [
             if (majorCourses.length === 0) {
                 html += `
                     <div style="text-align: center; padding: 50px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 20px 0;">
-                        <div style="font-size: 3em; margin-bottom: 20px;">📅</div>
+                        <div style="font-size: 3em; margin-bottom: 20px;"></div>
                         <h2 style="color: var(--ink-soft);">Degree Map Coming Soon</h2>
                         <p style="color: var(--ink-faint);">The degree map for this program is currently being developed.</p>
                     </div>
@@ -12316,7 +12332,7 @@ var prereqData = [
                 html += `
                     <div class="semester-container">
                         <h2 class="semester-header" onclick="toggleSemester('${semesterIndex}')">
-                            <span>📅 ${semester}</span>
+                            <span>${semester}</span>
                             <span class="semester-toggle" id="toggle-${semesterIndex}">▼</span>
                         </h2>
                         <div class="course-list" id="courses-${semesterIndex}">
@@ -12499,7 +12515,7 @@ var prereqData = [
             let requirementsTag = '';
             if (requirements) {
                 const tagClass = getRequirementsTagClass(requirements);
-                requirementsTag = `<span class="tag ${tagClass}">${requirements}</span>`;
+                requirementsTag = `${reqChip(course)}`;
             }
             
             let html = `<div class="program-elective-container course-item ${courseState}">`;
@@ -12656,10 +12672,10 @@ var prereqData = [
             html += '<div class="course-tags">';
             if (course.Requirements) {
                 const tagClass = getRequirementsTagClass(course.Requirements);
-                html += `<span class="tag ${tagClass}">${course.Requirements}</span>`;
+                html += `${reqChip(course)}`;
             }
             if (course.Capstone) {
-                html += '<span class="tag capstone">🎓 Capstone</span>';
+                html += '<span class="tag capstone">Capstone</span>';
             }
             if (course.Session) {
                 html += `<span class="tag session">${course.Session}</span>`;
@@ -12670,7 +12686,7 @@ var prereqData = [
             
             // Course note
             if (course.Note) {
-                html += `<div class="course-note">📝 ${course.Note}</div>`;
+                html += `<div class="course-note">${course.Note}</div>`;
             }
             
             // Prerequisites toggle (Flexible Core buckets get the chooser instead, v9.8)
@@ -12760,12 +12776,12 @@ var prereqData = [
             // Add requirement tags
             if (course.Requirements) {
                 const tagClass = getRequirementsTagClass(course.Requirements);
-                html += `<div class="course-tags"><span class="tag ${tagClass}">${course.Requirements}</span></div>`;
+                html += `<div class="course-tags">${reqChip(course)}</div>`;
             }
             
             // Add capstone tag if present
             if (course.Capstone) {
-                html += '<span class="tag capstone">🎓 Capstone</span>';
+                html += '<span class="tag capstone">Capstone</span>';
             }
             
             // Add session tag if present  
@@ -12777,7 +12793,7 @@ var prereqData = [
             
             // Add note if present
             if (course.Note) {
-                html += `<div class="course-note">📝 ${course.Note}</div>`;
+                html += `<div class="course-note">${course.Note}</div>`;
             }
             
             // Prerequisites for all options
@@ -12846,10 +12862,10 @@ var prereqData = [
             html += '<div class="course-tags">';
             if (course.Requirements) {
                 const tagClass = getRequirementsTagClass(course.Requirements);
-                html += `<span class="tag ${tagClass}">${course.Requirements}</span>`;
+                html += `${reqChip(course)}`;
             }
             if (course.Capstone) {
-                html += '<span class="tag capstone">🎓 Capstone</span>';
+                html += '<span class="tag capstone">Capstone</span>';
             }
             if (course.Session) {
                 html += `<span class="tag session">${course.Session}</span>`;
@@ -12860,7 +12876,7 @@ var prereqData = [
             html += '</div>';
             
             if (course.Note) {
-                html += `<div class="course-note">📝 ${course.Note}</div>`;
+                html += `<div class="course-note">${course.Note}</div>`;
             }
             
             html += renderPrereqToggle(course.CourseCode);
@@ -12891,10 +12907,10 @@ var prereqData = [
                 html += '<div class="course-tags">';
                 if (course.Pathways) {
                     const tagClass = getPathwaysTagClass(course.Pathways);
-                    html += `<span class="tag ${tagClass}">${course.Pathways}</span>`;
+                    html += `${reqChip(course)}`;
                 }
                 if (course.Capstone) {
-                    html += '<span class="tag capstone">🎓 Capstone</span>';
+                    html += '<span class="tag capstone">Capstone</span>';
                 }
                 if (course.Session) {
                     html += `<span class="tag session">${course.Session}</span>`;
@@ -12902,7 +12918,7 @@ var prereqData = [
                 html += '</div></div>';
                 
                 if (course.Note) {
-                    html += `<div class="course-note">📝 ${course.Note}</div>`;
+                    html += `<div class="course-note">${course.Note}</div>`;
                 }
                 
                 html += renderPrereqToggle(course.CourseCode);
@@ -12940,6 +12956,13 @@ var prereqData = [
             return html;
         }
         
+        // v10.0: requirement chip = short code (mono) + label
+        function reqChip(course, cls) {
+            const req = course.Requirements || '';
+            if (!req) return '';
+            const short = (course['Requirements Short'] || '').trim();
+            return '<span class="tag ' + (cls || getRequirementsTagClass(req)) + '">' + (short ? '<b>' + short + '</b>' : '') + escapeHtml(req) + '</span>';
+        }
         // Get appropriate class for pathways tag
         function getRequirementsTagClass(requirements) {
             if (requirements.includes('Required Core')) return 'required-core';
@@ -13458,7 +13481,7 @@ var prereqData = [
             if (!majorCodeA || !majorCodeB) {
                 viewContainer.innerHTML = `
                     <div class="compare-empty-state">
-                        <h3>👆 Select two maps to compare</h3>
+                        <h3>Select two maps to compare</h3>
                         <p>Choose a different program from each dropdown above to see them side-by-side.</p>
                     </div>
                 `;
@@ -13470,7 +13493,7 @@ var prereqData = [
             if (String(majorCodeA) === String(majorCodeB)) {
                 viewContainer.innerHTML = `
                     <div class="version-same-program-message">
-                        <h3>⚠️ Same Program Selected</h3>
+                        <h3>Same Program Selected</h3>
                         <p>To compare different versions of the same program, use the <a onclick="switchCompareSubTab('compare-versions'); document.querySelectorAll('.compare-sub-tab')[1].classList.add('active'); document.querySelectorAll('.compare-sub-tab')[0].classList.remove('active');">Compare Versions</a> tab.</p>
                     </div>
                 `;
@@ -13745,7 +13768,7 @@ var prereqData = [
                             }
                             
                             const matchStyle = isMatch ? 'background: #dcfce7; border-radius: 3px; padding: 3px 6px; border-left: 3px solid #16a34a;' : '';
-                            const matchIcon = isMatch ? '✅ ' : '';
+                            const matchIcon = isMatch ? '' : '';
                             
                             // Handle // separator for combo courses
                             if (elective.CourseCode && elective.CourseCode.includes('//')) {
@@ -13768,7 +13791,7 @@ var prereqData = [
             
             return `
                 <div class="compare-elective-summary">
-                    <div class="compare-elective-summary-header">📋 Program Elective Options</div>
+                    <div class="compare-elective-summary-header">Program Elective Options</div>
                     ${groupsHtml}
                 </div>
             `;
@@ -13866,7 +13889,7 @@ var prereqData = [
             }
             
             const reqHtml = requirements ? `<span class="compare-course-req">${requirements}</span>` : '';
-            const capstoneHtml = course.Capstone ? `<span class="compare-course-capstone">🎓 Capstone</span>` : '';
+            const capstoneHtml = course.Capstone ? `<span class="compare-course-capstone">Capstone</span>` : '';
             const displayCode = codes[0] || '';
             const displayName = courseName.includes(',') && reqType !== 'pick_1_ProgramElective' ? courseName.split(',')[0].trim() : courseName;
             
@@ -14026,7 +14049,7 @@ var prereqData = [
                 // Clear the comparison view
                 document.getElementById('version-compare-view').innerHTML = `
                     <div class="compare-empty-state">
-                        <h3>👆 Select a program to compare versions</h3>
+                        <h3>Select a program to compare versions</h3>
                         <p>Only programs with updated versions are shown in the dropdown.</p>
                     </div>
                 `;
@@ -14268,7 +14291,7 @@ var prereqData = [
             if (!majorCode) {
                 viewContainer.innerHTML = `
                     <div class="compare-empty-state">
-                        <h3>👆 Select a program to compare versions</h3>
+                        <h3>Select a program to compare versions</h3>
                         <p>Only programs with updated versions are shown in the dropdown.</p>
                     </div>
                 `;
@@ -14289,7 +14312,7 @@ var prereqData = [
             if (versionAValue === versionBValue) {
                 viewContainer.innerHTML = `
                     <div class="version-same-program-message">
-                        <h3>⚠️ Same Version Selected</h3>
+                        <h3>Same Version Selected</h3>
                         <p>Please select two different versions to compare.</p>
                     </div>
                 `;
@@ -14313,7 +14336,7 @@ var prereqData = [
             if (!versionAData || !versionBData || versionAData.courses.length === 0 || versionBData.courses.length === 0) {
                 viewContainer.innerHTML = `
                     <div class="compare-empty-state">
-                        <h3>⚠️ Cannot compare versions</h3>
+                        <h3>Cannot compare versions</h3>
                         <p>One or both selected versions don't have enough data to compare.</p>
                     </div>
                 `;
@@ -14504,7 +14527,7 @@ var prereqData = [
                 newGroupsHtml += renderVersionElectiveGroup(displayName, creditsDisplay, newWithStatus, 'new', !newCourse);
             });
             
-            const sectionHeader = '<div class="version-electives-header">📋 Program Elective Options</div>';
+            const sectionHeader = '<div class="version-electives-header">Program Elective Options</div>';
             
             // Count elective-level changes for the stats bar
             const electiveStats = { NEW: 0, REMOVED: 0, MODIFIED: 0 };
@@ -14639,8 +14662,8 @@ var prereqData = [
             const creditsHtml = credits ? `<span class="version-course-credits">${credits}cr</span>` : '';
             const reqHtml = requirements ? `<span class="version-course-req">${requirements}</span>` : '';
             const sessionHtml = session ? `<span class="version-course-session">${session}</span>` : '';
-            const capstoneHtml = capstone ? `<span class="version-course-capstone">🎓 Capstone</span>` : '';
-            const noteHtml = note ? `<div class="version-course-note">📝 ${note}</div>` : '';
+            const capstoneHtml = capstone ? `<span class="version-course-capstone">Capstone</span>` : '';
+            const noteHtml = note ? `<div class="version-course-note">${note}</div>` : '';
             
             return `
                 <div class="version-course ${cssClass}">
@@ -14809,7 +14832,7 @@ var prereqData = [
                                 const codes = (elective.CourseCode || '').split(/[,\/\/]/).map(c => c.trim());
                                 if (codes.some(c => otherCodes.has(c))) {
                                     cssClass = 'match';
-                                    badge = ' ✅';
+                                    badge = ' ';
                                 }
                             } else if (otherElectives) {
                                 // Compare Versions - show changes
@@ -15362,7 +15385,7 @@ var prereqData = [
                             semestersHtml += `<span class="course-name">${course.CourseName}</span>`;
                             semestersHtml += `<span class="course-credits">${credits}</span>`;
                             if (requirements) {
-                                semestersHtml += `<div class="course-tags"><span class="tag tag-requirements">${requirements}</span></div>`;
+                                semestersHtml += `<div class="course-tags">${reqChip(course, 'tag-requirements')}</div>`;
                             }
                             semestersHtml += `</div></div>`;
                         } else {
@@ -15551,13 +15574,13 @@ var prereqData = [
             // Tags
             html += `<div class="course-tags">`;
             if (requirements) {
-                html += `<span class="tag tag-requirements">${requirements}</span>`;
+                html += `${reqChip(course, 'tag-requirements')}`;
             }
             if (session) {
                 html += `<span class="tag tag-session">${session}</span>`;
             }
             if (capstone) {
-                html += `<span class="tag tag-capstone">🎓 Capstone</span>`;
+                html += `<span class="tag tag-capstone">Capstone</span>`;
             }
             html += `</div>`;
             
@@ -15566,7 +15589,7 @@ var prereqData = [
             
             // Note
             if (note) {
-                html += `<div class="course-note">📝 ${note}</div>`;
+                html += `<div class="course-note">${note}</div>`;
             }
             
             return html;
@@ -15606,19 +15629,19 @@ var prereqData = [
             
             html += `<div class="course-tags">`;
             if (requirements) {
-                html += `<span class="tag tag-requirements">${requirements}</span>`;
+                html += `${reqChip(course, 'tag-requirements')}`;
             }
             if (session) {
                 html += `<span class="tag tag-session">${session}</span>`;
             }
             if (capstone) {
-                html += `<span class="tag tag-capstone">🎓 Capstone</span>`;
+                html += `<span class="tag tag-capstone">Capstone</span>`;
             }
             html += `</div>`;
             html += `</div></div>`;
             
             if (note) {
-                html += `<div class="course-note">📝 ${note}</div>`;
+                html += `<div class="course-note">${note}</div>`;
             }
             
             return html;
@@ -15638,7 +15661,7 @@ var prereqData = [
             html += `<div class="program-elective-header">`;
             html += `<span class="program-elective-title">${course.CourseName} ${credits}</span>`;
             if (requirements) {
-                html += `<span class="tag tag-requirements">${requirements}</span>`;
+                html += `${reqChip(course, 'tag-requirements')}`;
             }
             html += `</div>`;
             
@@ -15749,7 +15772,7 @@ var prereqData = [
                 main = studentLinkCode(codes[0], names[0]) + ' ' + escapeHtml(displayName || names[0] || '');
             }
             var extras = '';
-            if (course.Capstone) extras += ' <span class="sp cap" title="Capstone course">🎓 Capstone</span>';
+            if (course.Capstone) extras += ' <span class="sp cap" title="Capstone course">Capstone</span>';
             if (course.Session) extras += ' <span class="sp sess">' + escapeHtml(course.Session) + '</span>';
             var note = course.Note ? '<div class="note">' + escapeHtml(course.Note) + '</div>' : '';
             // v9.2: status box shares courseStates with the advisor view
@@ -15789,8 +15812,8 @@ var prereqData = [
                 var courseLis = (bySem[n] || []).map(function(c) { return studentCourseLine(c, majorCode); }).join('');
                 var todoLis = (journey[n] || []).map(function(t) { return '<li>' + mdInline(t, {}) + '</li>'; }).join('');
                 return '<tr>' +
-                    '<td><div class="cell-title courses">📚 Semester ' + n + ' Courses</div><ul class="ss-list">' + (courseLis || '<li><em>No courses listed</em></li>') + '</ul></td>' +
-                    '<td><div class="cell-title todos">🚀 Semester ' + n + ' To Dos</div><ul>' + (todoLis || '<li><em>None</em></li>') + '</ul></td>' +
+                    '<td><div class="cell-title courses">Semester ' + n + ' Courses</div><ul class="ss-list">' + (courseLis || '<li><em>No courses listed</em></li>') + '</ul></td>' +
+                    '<td><div class="cell-title todos">Semester ' + n + ' To Dos</div><ul>' + (todoLis || '<li><em>None</em></li>') + '</ul></td>' +
                     '</tr>';
             }).join('');
 
@@ -15801,13 +15824,13 @@ var prereqData = [
             var deptHtml = majorInfo.ProgramWebsite ? '<a href="' + majorInfo.ProgramWebsite + '">' + escapeHtml(dept) + '</a>' : escapeHtml(dept);
 
             return '<div class="student-page">' +
-                '<h1>🗺️ ' + escapeHtml(name) + ' <span class="deg">' + escapeHtml(degreeType) + ' Degree Map, LaGuardia Community College</span></h1>' +
+                '<h1>' + escapeHtml(name) + ' <span class="deg">' + escapeHtml(degreeType) + ' Degree Map, LaGuardia Community College</span></h1>' +
                 '<div class="ss-legend"><strong>Status:</strong> ☐ Not Started &nbsp;|&nbsp; ★ Take Next &nbsp;|&nbsp; ◐ In Progress &nbsp;|&nbsp; ☑ Completed</div>' +
                 '<table class="map">' + rows + '</table>' +
                 '<div class="meta"><strong>' + deptHtml + '</strong> | <strong>Effective</strong> ' + escapeHtml(effTerm) +
                 ' | <strong>Updated</strong> ' + updated +
                 (majorInfo.CollegeCatalogue ? ' | <a href="' + majorInfo.CollegeCatalogue + '">Full curriculum</a>' : '') + '</div>' +
-                (notesHtml ? '<div class="notes"><h2>📋 Degree Map Notes</h2>' + notesHtml + '</div>' : '') +
+                (notesHtml ? '<div class="notes"><h2>Degree Map Notes</h2>' + notesHtml + '</div>' : '') +
                 '</div>';
         }
 
@@ -15862,7 +15885,7 @@ var prereqData = [
             var btn = document.createElement('button');
             btn.className = 'advisor-notes-toggle';
             btn.id = 'advisor-notes-toggle';
-            btn.innerHTML = '\uD83D\uDCDD <span id="advisor-notes-toggle-label">' + (isOpen ? 'Hide Notes' : 'Add Notes') + '</span>';
+            btn.innerHTML = '<span id="advisor-notes-toggle-label">' + (isOpen ? 'Hide Notes' : 'Add Notes') + '</span>';
             btn.onclick = function() { toggleAdvisorNotes(); };
 
             // Body
