@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      10.3
+  Version:      10.4
   Released:     December 5, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 10.4 - FIX: Courses tab expanded row (Course Description / detailed prereqs) was rendering in mono on one unwrapped line and getting cut off. Cause: the v10.0 rule putting the Course Code column in mono with white-space: nowrap matched td:first-child, which the colspan detail cell also is. Rule now scoped to tr:not(.prereq-detail-row). Detail row's left rule changed from the blue alias to ink (decorative color). -->
 <!-- VERSION: 10.3 - HEADER: route-map icon (inline SVG, ink outline, 1.75px stroke, three nodes joined by a path) added to the right of the app title. Drawn in the ink token so it stays black and white in every browser, unlike an emoji; the header is not printed. -->
 <!-- VERSION: 10.2 - SIDEBAR: Fall 2026 status badges (APPROVED, NEW, REVISED) no longer shown in the Degree Maps list, so only Fall 2027 Pending programs carry badges. Controlled by SIDEBAR_HIDDEN_BADGE_TERMS in getProgramStatusBadges(); map header, version dropdown and Quick Print list unchanged by decision. -->
 <!-- VERSION: 10.1 - DESIGN: page background moved to a light gray (new --page token #ebebe9) so the white panels (sidebar, map viewer, tables, Quick Print, Compare and Map Revisions boxes) sit on gray instead of white-on-white, giving two visible gray steps (page, wash heads) under white content. Print forced back to white. Leftover red hover tint on semester headers replaced with the wash. -->
@@ -86,7 +87,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v10.3</title>
+    <title>LaGuardia Degree Map App v10.4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1247,7 +1248,7 @@
         
         .prereq-detail-row td {
             background-color: var(--paper);
-            border-left: 3px solid var(--teal);
+            border-left: 3px solid var(--ink);
             padding: 12px 16px;
         }
         
@@ -1268,7 +1269,7 @@
         .prereq-table { width: 100%; border-collapse: collapse; background-color: white; border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
         
         .prereq-table th { background-color: var(--wash); color: var(--muted); padding: 12px; text-align: left; font-weight: 600; position: sticky; top: 0; font-size: 12px; border-bottom: 1px solid var(--line-strong); }
-        .prereq-table td:first-child { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+        .prereq-table tr:not(.prereq-detail-row) > td:first-child { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
         
         .prereq-table thead tr:first-child th {
             height: 45px;
@@ -3910,7 +3911,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>10.3</span>
+                    <b>Version:</b><span>10.4</span>
                     <b>Released:</b><span>December 5, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
