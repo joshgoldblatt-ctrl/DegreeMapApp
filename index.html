@@ -1,8 +1,8 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      10.1
-  Released:     December 4, 2026
+  Version:      10.2
+  Released:     December 5, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   PURPOSE
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 10.2 - SIDEBAR: Fall 2026 status badges (APPROVED, NEW, REVISED) no longer shown in the Degree Maps list, so only Fall 2027 Pending programs carry badges. Controlled by SIDEBAR_HIDDEN_BADGE_TERMS in getProgramStatusBadges(); map header, version dropdown and Quick Print list unchanged by decision. -->
 <!-- VERSION: 10.1 - DESIGN: page background moved to a light gray (new --page token #ebebe9) so the white panels (sidebar, map viewer, tables, Quick Print, Compare and Map Revisions boxes) sit on gray instead of white-on-white, giving two visible gray steps (page, wash heads) under white content. Print forced back to white. Leftover red hover tint on semester headers replaced with the wash. -->
 <!-- VERSION: 10.0 - DESIGN: converted to the LaGuardia Standard Design, Mono (screen and print, light theme only). Black / gray / white tokens with one blue accent used only for meaning (links, Take Next, Moved, New Program) and separate status colors (Completed green, In Progress amber, Pending amber, Removed red). IBM Plex Sans for text, IBM Plex Mono for course codes, chips and badges. Square corners, 1px borders, no shadows or gradients. Requirement tags are now code + label chips (PC Program Core, RC-ENG Required Core - English I, ...). All emoji removed from the interface and prints (data text untouched). Tabs are square with an ink active tab. The 9.x token names remain as aliases so earlier rules resolve to the mono set. -->
 <!-- VERSION: 9.9 - UI: Flexible Core course picker gains a search box (filters by code, title or category; matches show as a click-to-pick list; clears after a pick). Advisor Notes box is always visible under the map in both views - the Add Notes / Hide Notes button is gone; printing still only includes notes when there is text. -->
@@ -84,7 +85,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v10.1</title>
+    <title>LaGuardia Degree Map App v10.2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3904,8 +3905,8 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>10.1</span>
-                    <b>Released:</b><span>December 4, 2026</span>
+                    <b>Version:</b><span>10.2</span>
+                    <b>Released:</b><span>December 5, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
         </div>
@@ -11030,8 +11031,16 @@ var prereqData = [
         }
         
         // Get HTML badges for a program's status based on its Effective values
+        // Terms whose status badges are no longer shown in the sidebar list (v10.2).
+        // Add a term here once its curriculum changes are old news; the map header,
+        // version dropdown and Quick Print list are unaffected.
+        const SIDEBAR_HIDDEN_BADGE_TERMS = ['fall 2026'];
+
         function getProgramStatusBadges(majorCode) {
-            const effectiveDates = getEffectiveDates(majorCode);
+            const effectiveDates = getEffectiveDates(majorCode).filter(e => {
+                const t = (parseEffectiveParts(e).term || '').toLowerCase();
+                return !SIDEBAR_HIDDEN_BADGE_TERMS.includes(t);
+            });
             let badges = '';
             
             // Check for future term involvement
