@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      10.2
+  Version:      10.3
   Released:     December 5, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 10.3 - HEADER: route-map icon (inline SVG, ink outline, 1.75px stroke, three nodes joined by a path) added to the right of the app title. Drawn in the ink token so it stays black and white in every browser, unlike an emoji; the header is not printed. -->
 <!-- VERSION: 10.2 - SIDEBAR: Fall 2026 status badges (APPROVED, NEW, REVISED) no longer shown in the Degree Maps list, so only Fall 2027 Pending programs carry badges. Controlled by SIDEBAR_HIDDEN_BADGE_TERMS in getProgramStatusBadges(); map header, version dropdown and Quick Print list unchanged by decision. -->
 <!-- VERSION: 10.1 - DESIGN: page background moved to a light gray (new --page token #ebebe9) so the white panels (sidebar, map viewer, tables, Quick Print, Compare and Map Revisions boxes) sit on gray instead of white-on-white, giving two visible gray steps (page, wash heads) under white content. Print forced back to white. Leftover red hover tint on semester headers replaced with the wash. -->
 <!-- VERSION: 10.0 - DESIGN: converted to the LaGuardia Standard Design, Mono (screen and print, light theme only). Black / gray / white tokens with one blue accent used only for meaning (links, Take Next, Moved, New Program) and separate status colors (Completed green, In Progress amber, Pending amber, Removed red). IBM Plex Sans for text, IBM Plex Mono for course codes, chips and badges. Square corners, 1px borders, no shadows or gradients. Requirement tags are now code + label chips (PC Program Core, RC-ENG Required Core - English I, ...). All emoji removed from the interface and prints (data text untouched). Tabs are square with an ink active tab. The 9.x token names remain as aliases so earlier rules resolve to the mono set. -->
@@ -85,7 +86,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v10.2</title>
+    <title>LaGuardia Degree Map App v10.3</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -182,7 +183,11 @@
             line-height: 1.15;
             letter-spacing: 0;
             color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
+        .header h1 .title-icon { flex: 0 0 auto; width: 28px; height: 28px; color: var(--ink); }
 
         .header h1 .accent {
             color: var(--ink);
@@ -3901,11 +3906,11 @@
     <div class="header">
         <div class="header-inner">
             <div class="header-title-block">
-                <h1>LaGuardia <span class="accent">Degree Map</span> App</h1>
+                <h1><span>LaGuardia <span class="accent">Degree Map</span> App</span><svg class="title-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2.25"/><circle cx="12" cy="12" r="2.25"/><circle cx="19" cy="5" r="2.25"/><path d="M6.6 17.4 10.4 13.6"/><path d="M13.6 10.4 17.4 6.6"/></svg></h1>
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>10.2</span>
+                    <b>Version:</b><span>10.3</span>
                     <b>Released:</b><span>December 5, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
