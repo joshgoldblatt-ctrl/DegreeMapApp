@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      11.3
+  Version:      11.4
   Released:     December 14, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 11.4 - Compare Versions: a Required Core slot that switches course in the same semester (same requirement category, e.g. ENG102 replaced by ENG259) now shows as one MODIFIED row on each side instead of NEW + REMOVED (MODIFIED + MOVED if the session also changed). Josh's decision, matching the choose-one option-set rule from 11.2; the change-report skill follows the same rule. A specific Flexible Core course reverting to the bucket stays unchanged (8.9 rule kept). -->
 <!-- VERSION: 11.3 - DATA + NEW: synced with Josh's tables folder (12/14/2026). Program Elective Table: Film & Television Fall 2027 Humanities elective "Content Creation" is HUW171 (was HUW168); new optional Note column on elective options, first value Philosophy Fall 2027 HUP220 "No longer offered". Degree Map Table: Veterinary Technology Fall 2027 "SCV206, SCV207" ReqType pick_1 (was all; no visible change). The elective Note shows in italics after the option name in the map's elective list, the printed electives summary, Quick Print and the Compare Versions option lists; a note that differs between versions flags the option MODIFIED. -->
 <!-- VERSION: 11.2 - Compare Versions rules set by Josh. MOVED = same course in a different semester or session. MODIFIED = same course with a different name, credits, note, requirement category (e.g. Flexible Core required -> Program Core), Capstone flag, or, on a choose-one row, a different set of options (previously NEW + REMOVED). Both = MODIFIED + MOVED. Before this the app only looked at name and note, so credit, requirement and capstone changes went unflagged. Code-less rows get the same content check. The degree-map-change-report skill follows the same rules (a session-only change is now Moved there, not Modified). -->
 <!-- VERSION: 11.1 - FIX: Compare Versions showed a code-less row (Flexible Core Course bucket, Liberal Arts Course, Unrestricted Elective) that only changed semester as NEW in the new version and REMOVED in the old one, because rows without a course code are matched on name + semester. detectVersionChanges() now pairs leftover NEW/REMOVED code-less rows one for one (same name, Requirements and ReqGroupID, different semester) as MOVED (MODIFIED + MOVED if the note also changed); the old-side row shows MOVED too, and the summary counts them under Moved. Applies to screen and the Compare Versions print. -->
@@ -91,7 +92,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v11.3</title>
+    <title>LaGuardia Degree Map App v11.4</title>
     <style>
         /* ============================================================================
            DESIGN TOKENS (LaGuardia Standard Design) — screen styling draws from these.
@@ -4051,7 +4052,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>11.3</span>
+                    <b>Version:</b><span>11.4</span>
                     <b>Released:</b><span>December 14, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -14426,6 +14427,18 @@ var prereqData = [
                 }
                 if (partner) consumedRemoved.add(partner);
             });
+            // v11.4: a Required Core slot that switches course in the same semester (same Requirements value, e.g.
+            // ENG102 -> ENG259 under "Required Core - English II") is one MODIFIED row, not NEW + REMOVED.
+            const isReqCore = r => /^Required Core/.test(r.Requirements || '');
+            changes.forEach(c => {
+                if (c.changeType !== 'NEW' || !isReqCore(c)) return;
+                const partner = changes.find(r => r.changeType === 'REMOVED' && !consumedRemoved.has(r) && isReqCore(r)
+                    && (r.Requirements || '') === (c.Requirements || '') && r.Semester === c.Semester);
+                if (!partner) return;
+                c.changeType = ((partner.Session || '') !== (c.Session || '')) ? 'MODIFIED_MOVED' : 'MODIFIED';
+                c._pairedOldSrc = partner._src;
+                consumedRemoved.add(partner);
+            });
             const filtered = changes.filter(c => !consumedRemoved.has(c));
             
             return filtered;
@@ -14443,6 +14456,10 @@ var prereqData = [
             const code = (oldRow.CourseCode || '').trim();
             const name = (oldRow.CourseName || '').trim();
             const semester = (oldRow.Semester || '').trim();
+
+            // v11.4: an old row paired with a specific new row (option-set change, Required Core swap)
+            const pairedAny = changes.find(c => c._pairedOldSrc === oldRow);
+            if (pairedAny) return pairedAny.changeType;
             
             if (code) {
                 // v11.2: this old row was paired with a new row whose option set changed
