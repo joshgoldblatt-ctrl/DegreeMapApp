@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      11.1
+  Version:      11.2
   Released:     December 14, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 11.2 - Compare Versions rules set by Josh. MOVED = same course in a different semester or session. MODIFIED = same course with a different name, credits, note, requirement category (e.g. Flexible Core required -> Program Core), Capstone flag, or, on a choose-one row, a different set of options (previously NEW + REMOVED). Both = MODIFIED + MOVED. Before this the app only looked at name and note, so credit, requirement and capstone changes went unflagged. Code-less rows get the same content check. The degree-map-change-report skill follows the same rules (a session-only change is now Moved there, not Modified). -->
 <!-- VERSION: 11.1 - FIX: Compare Versions showed a code-less row (Flexible Core Course bucket, Liberal Arts Course, Unrestricted Elective) that only changed semester as NEW in the new version and REMOVED in the old one, because rows without a course code are matched on name + semester. detectVersionChanges() now pairs leftover NEW/REMOVED code-less rows one for one (same name, Requirements and ReqGroupID, different semester) as MOVED (MODIFIED + MOVED if the note also changed); the old-side row shows MOVED too, and the summary counts them under Moved. Applies to screen and the Compare Versions print. -->
 <!-- VERSION: 11.0 - DESIGN: converted the screen styling to the LaGuardia Bootstrap Style (blue header band, system font, rounded corners, filled blue buttons, solid pill badges, pill chips with blue codes, striped Courses table, Bootstrap status colors: Take Next blue / In Progress yellow / Completed green; Compare New green / Modified yellow / Moved blue / Removed red). Printouts are unchanged: the print reset re-declares the Mono tokens (incl. radius 0 and IBM Plex fallbacks) so every print rule resolves as in 10.4. Google Fonts link removed. Decisions: prints untouched, blue only on the header band (semester headers stay gray), Bootstrap status set. -->
 <!-- VERSION: 10.4 - FIX: Courses tab expanded row (Course Description / detailed prereqs) was rendering in mono on one unwrapped line and getting cut off. Cause: the v10.0 rule putting the Course Code column in mono with white-space: nowrap matched td:first-child, which the colspan detail cell also is. Rule now scoped to tr:not(.prereq-detail-row). Detail row's left rule changed from the blue alias to ink (decorative color). -->
@@ -89,7 +90,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v11.1</title>
+    <title>LaGuardia Degree Map App v11.2</title>
     <style>
         /* ============================================================================
            DESIGN TOKENS (LaGuardia Standard Design) — screen styling draws from these.
@@ -4048,7 +4049,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>11.1</span>
+                    <b>Version:</b><span>11.2</span>
                     <b>Released:</b><span>December 14, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -14259,11 +14260,21 @@ var prereqData = [
             });
 
             const matchedOldNoCode = new Set();
+
+            // v11.2 rules. MOVED = same course, different semester or session. MODIFIED = same course with a different
+            // name, credits, note, requirement category, Capstone flag, or (choose-one rows) a different set of options.
+            const fv = (r, f) => String(r[f] == null ? '' : r[f]).replace(/\s+/g, ' ').trim();
+            const contentDiffers = (a, b) => ['CourseName', 'Credits', 'Note', 'Requirements', 'Capstone'].some(f => fv(a, f) !== fv(b, f));
+            const codesOf = r => (r.CourseCode || '').split(',').map(s => s.trim()).filter(Boolean);
+            const newCodeStrings = new Set(newVersion.filter(r => (r.CourseCode || '').trim()).map(r => r.CourseCode));
+            const claimedOld = new Set();   // old rows paired with a new row whose option set changed
+            let pairedOldSrc = null;
             
             // Process NEW version courses
             newVersion.forEach(row => {
                 let changeType = 'NONE';
                 let matchedOld = null;
+                pairedOldSrc = null;
                 
                 if (row.CourseCode && row.CourseCode.trim()) {
                     matchedOld = oldByCode[row.CourseCode];
@@ -14279,14 +14290,23 @@ var prereqData = [
                                 changeType = 'MODIFIED';
                             }
                         } else {
-                            changeType = 'NEW';
+                            // v11.2: same slot with a different option set (shares at least one code with an old row
+                            // whose exact code list is gone from the new version) is MODIFIED, not NEW + REMOVED
+                            const mine = codesOf(row);
+                            const overlap = oldVersion.find(o => (o.CourseCode || '').trim() && !newCodeStrings.has(o.CourseCode)
+                                && !claimedOld.has(o) && codesOf(o).some(c => mine.includes(c)));
+                            if (overlap) {
+                                claimedOld.add(overlap); pairedOldSrc = overlap;
+                                const placeChanged = overlap.Semester !== row.Semester || (overlap.Session || '') !== (row.Session || '');
+                                changeType = placeChanged ? 'MODIFIED_MOVED' : 'MODIFIED';
+                            } else {
+                                changeType = 'NEW';
+                            }
                         }
                     } else {
                         const semChanged = matchedOld.Semester !== row.Semester;
                         const sessChanged = (matchedOld.Session || '') !== (row.Session || '');
-                        const nameChanged = matchedOld.CourseName !== row.CourseName;
-                        const noteChanged = (matchedOld.Note || '') !== (row.Note || '');
-                        const contentChanged = nameChanged || noteChanged;
+                        const contentChanged = contentDiffers(matchedOld, row);
                         
                         if ((semChanged || sessChanged) && contentChanged) {
                             changeType = 'MODIFIED_MOVED';
@@ -14309,13 +14329,18 @@ var prereqData = [
                         matchedOldNoCode.add(key + '|' + idx);
                         
                         const sessChanged = (unmatchedOld.Session || '') !== (row.Session || '');
-                        if (sessChanged) {
+                        const contentChanged = contentDiffers(unmatchedOld, row);
+                        if (sessChanged && contentChanged) {
+                            changeType = 'MODIFIED_MOVED';
+                        } else if (sessChanged) {
                             changeType = 'MOVED';
+                        } else if (contentChanged) {
+                            changeType = 'MODIFIED';
                         }
                     }
                 }
                 
-                changes.push({ ...row, changeType });
+                changes.push(pairedOldSrc ? { ...row, changeType, _pairedOldSrc: pairedOldSrc } : { ...row, changeType });
             });
             
             // Build lookup maps for NEW version to find REMOVED courses
@@ -14338,7 +14363,7 @@ var prereqData = [
                 let foundInNew = false;
                 
                 if (row.CourseCode && row.CourseCode.trim()) {
-                    if (newByCode[row.CourseCode]) {
+                    if (newByCode[row.CourseCode] || claimedOld.has(row)) {
                         foundInNew = true;
                     } else {
                         const newByName = newVersion.find(n => n.CourseName === row.CourseName && n.CourseCode && n.CourseCode.trim());
@@ -14371,7 +14396,7 @@ var prereqData = [
                     && r.CourseName === c.CourseName && (r.Requirements || '') === (c.Requirements || '')
                     && (r.ReqGroupID || '') === (c.ReqGroupID || '') && r.Semester !== c.Semester);
                 if (!partner) return;
-                c.changeType = ((partner.Note || '') !== (c.Note || '')) ? 'MODIFIED_MOVED' : 'MOVED';
+                c.changeType = contentDiffers(partner, c) ? 'MODIFIED_MOVED' : 'MOVED';
                 c._movedFromSrc = partner._src;
                 consumedRemoved.add(partner);
             });
@@ -14412,6 +14437,9 @@ var prereqData = [
             const semester = (oldRow.Semester || '').trim();
             
             if (code) {
+                // v11.2: this old row was paired with a new row whose option set changed
+                const pairedChange = changes.find(c => c._pairedOldSrc === oldRow);
+                if (pairedChange) return pairedChange.changeType;
                 // Check if this course was removed
                 const removedChange = changes.find(c => c.changeType === 'REMOVED' && c.CourseCode === oldRow.CourseCode);
                 if (removedChange) return 'REMOVED';
