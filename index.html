@@ -1,8 +1,8 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      11.0
-  Released:     December 9, 2026
+  Version:      11.1
+  Released:     December 14, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   PURPOSE
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 11.1 - FIX: Compare Versions showed a code-less row (Flexible Core Course bucket, Liberal Arts Course, Unrestricted Elective) that only changed semester as NEW in the new version and REMOVED in the old one, because rows without a course code are matched on name + semester. detectVersionChanges() now pairs leftover NEW/REMOVED code-less rows one for one (same name, Requirements and ReqGroupID, different semester) as MOVED (MODIFIED + MOVED if the note also changed); the old-side row shows MOVED too, and the summary counts them under Moved. Applies to screen and the Compare Versions print. -->
 <!-- VERSION: 11.0 - DESIGN: converted the screen styling to the LaGuardia Bootstrap Style (blue header band, system font, rounded corners, filled blue buttons, solid pill badges, pill chips with blue codes, striped Courses table, Bootstrap status colors: Take Next blue / In Progress yellow / Completed green; Compare New green / Modified yellow / Moved blue / Removed red). Printouts are unchanged: the print reset re-declares the Mono tokens (incl. radius 0 and IBM Plex fallbacks) so every print rule resolves as in 10.4. Google Fonts link removed. Decisions: prints untouched, blue only on the header band (semester headers stay gray), Bootstrap status set. -->
 <!-- VERSION: 10.4 - FIX: Courses tab expanded row (Course Description / detailed prereqs) was rendering in mono on one unwrapped line and getting cut off. Cause: the v10.0 rule putting the Course Code column in mono with white-space: nowrap matched td:first-child, which the colspan detail cell also is. Rule now scoped to tr:not(.prereq-detail-row). Detail row's left rule changed from the blue alias to ink (decorative color). -->
 <!-- VERSION: 10.3 - HEADER: route-map icon (inline SVG, ink outline, 1.75px stroke, three nodes joined by a path) added to the right of the app title. Drawn in the ink token so it stays black and white in every browser, unlike an emoji; the header is not printed. -->
@@ -88,7 +89,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v11.0</title>
+    <title>LaGuardia Degree Map App v11.1</title>
     <style>
         /* ============================================================================
            DESIGN TOKENS (LaGuardia Standard Design) — screen styling draws from these.
@@ -4047,8 +4048,8 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>11.0</span>
-                    <b>Released:</b><span>December 9, 2026</span>
+                    <b>Version:</b><span>11.1</span>
+                    <b>Released:</b><span>December 14, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
         </div>
@@ -14355,8 +14356,24 @@ var prereqData = [
                 }
                 
                 if (!foundInNew) {
-                    changes.push({ ...row, changeType: 'REMOVED' });
+                    changes.push({ ...row, changeType: 'REMOVED', _src: row });
                 }
+            });
+
+            // v11.1: rows with no course code (Flexible Core bucket, "Liberal Arts Course", "Unrestricted Elective"...)
+            // are matched on name + semester above, so one that only changed semester came out as NEW + REMOVED.
+            // Pair the leftovers one for one (same name, Requirements and ReqGroupID, different semester) as MOVED.
+            const consumedRemoved = new Set();
+            const noCode = r => !(r.CourseCode || '').trim();
+            changes.forEach(c => {
+                if (c.changeType !== 'NEW' || !noCode(c) || !c.CourseName) return;
+                const partner = changes.find(r => r.changeType === 'REMOVED' && !consumedRemoved.has(r) && noCode(r)
+                    && r.CourseName === c.CourseName && (r.Requirements || '') === (c.Requirements || '')
+                    && (r.ReqGroupID || '') === (c.ReqGroupID || '') && r.Semester !== c.Semester);
+                if (!partner) return;
+                c.changeType = ((partner.Note || '') !== (c.Note || '')) ? 'MODIFIED_MOVED' : 'MOVED';
+                c._movedFromSrc = partner._src;
+                consumedRemoved.add(partner);
             });
             
             // v8.9: a recommended/required Flexible Core course that reverted to the generic "Flexible Core Course" bucket
@@ -14364,7 +14381,6 @@ var prereqData = [
             // The reverse (bucket -> specific recommendation) is shown as MODIFIED on the new row instead of NEW + REMOVED.
             const isFlexBucket = r => (r.Requirements || '') === 'Flexible Core Bucket' && !(r.CourseCode || '').trim();
             const isFlexSpecific = r => /^Flexible Core \((recommended|required)\)/.test(r.Requirements || '') && (r.CourseCode || '').trim();
-            const consumedRemoved = new Set();
             changes.forEach(c => {
                 if (c.changeType !== 'NEW') return;
                 let partner = null;
@@ -14408,6 +14424,9 @@ var prereqData = [
                 const newByName = changes.find(c => c.changeType !== 'REMOVED' && c.CourseName === oldRow.CourseName && c.CourseCode !== oldRow.CourseCode);
                 if (newByName) return newByName.changeType;
             } else if (name) {
+                // v11.1: this exact old row was paired with a new row in another semester
+                const movedPair = changes.find(c => c._movedFromSrc === oldRow);
+                if (movedPair) return movedPair.changeType;
                 // For courses without codes, match by name + semester
                 // Check if this exact course (name + semester) was removed
                 const removedChange = changes.find(c => 
