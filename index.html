@@ -1,7 +1,7 @@
 <!--
 ================================================================================
   App:          LaGuardia Degree Map App
-  Version:      11.2
+  Version:      11.3
   Released:     December 14, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
@@ -14,6 +14,7 @@
   App Tables CSVs. Changelog lines follow below (newest first).
 ================================================================================
 -->
+<!-- VERSION: 11.3 - DATA + NEW: synced with Josh's tables folder (12/14/2026). Program Elective Table: Film & Television Fall 2027 Humanities elective "Content Creation" is HUW171 (was HUW168); new optional Note column on elective options, first value Philosophy Fall 2027 HUP220 "No longer offered". Degree Map Table: Veterinary Technology Fall 2027 "SCV206, SCV207" ReqType pick_1 (was all; no visible change). The elective Note shows in italics after the option name in the map's elective list, the printed electives summary, Quick Print and the Compare Versions option lists; a note that differs between versions flags the option MODIFIED. -->
 <!-- VERSION: 11.2 - Compare Versions rules set by Josh. MOVED = same course in a different semester or session. MODIFIED = same course with a different name, credits, note, requirement category (e.g. Flexible Core required -> Program Core), Capstone flag, or, on a choose-one row, a different set of options (previously NEW + REMOVED). Both = MODIFIED + MOVED. Before this the app only looked at name and note, so credit, requirement and capstone changes went unflagged. Code-less rows get the same content check. The degree-map-change-report skill follows the same rules (a session-only change is now Moved there, not Modified). -->
 <!-- VERSION: 11.1 - FIX: Compare Versions showed a code-less row (Flexible Core Course bucket, Liberal Arts Course, Unrestricted Elective) that only changed semester as NEW in the new version and REMOVED in the old one, because rows without a course code are matched on name + semester. detectVersionChanges() now pairs leftover NEW/REMOVED code-less rows one for one (same name, Requirements and ReqGroupID, different semester) as MOVED (MODIFIED + MOVED if the note also changed); the old-side row shows MOVED too, and the summary counts them under Moved. Applies to screen and the Compare Versions print. -->
 <!-- VERSION: 11.0 - DESIGN: converted the screen styling to the LaGuardia Bootstrap Style (blue header band, system font, rounded corners, filled blue buttons, solid pill badges, pill chips with blue codes, striped Courses table, Bootstrap status colors: Take Next blue / In Progress yellow / Completed green; Compare New green / Modified yellow / Moved blue / Removed red). Printouts are unchanged: the print reset re-declares the Mono tokens (incl. radius 0 and IBM Plex fallbacks) so every print rule resolves as in 10.4. Google Fonts link removed. Decisions: prints untouched, blue only on the header band (semester headers stay gray), Bootstrap status set. -->
@@ -90,7 +91,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Degree Map App v11.2</title>
+    <title>LaGuardia Degree Map App v11.3</title>
     <style>
         /* ============================================================================
            DESIGN TOKENS (LaGuardia Standard Design) — screen styling draws from these.
@@ -943,6 +944,7 @@
         
         .tag.session { background-color: var(--paper); color: var(--muted); border: 1px solid var(--line); }
         
+        .elective-note { font-style: italic; font-size: .92em; color: var(--muted); }
         .course-note {
             font-size: 11px;
             color: var(--ink-soft);
@@ -4049,7 +4051,7 @@
                 <div class="subtitle">Degree maps, course requirements, and transfer &amp; career tasks for every LaGuardia major, with advisor and student views you can print. For faculty &amp; staff only.</div>
             </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>11.2</span>
+                    <b>Version:</b><span>11.3</span>
                     <b>Released:</b><span>December 14, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -6594,7 +6596,7 @@
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 3", "CourseName": "Veterinary Radiology", "DisplayName": "", "CourseCode": "SCV212", "Credits": "3", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "Session II", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 3", "CourseName": "Exotic Animal Medicine", "DisplayName": "", "CourseCode": "SCV220", "Credits": "2", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "Session II", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Advanced Veterinary Nursing", "DisplayName": "", "CourseCode": "SCV205", "Credits": "2", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
-            {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Veterinary Nursing Techniques II, Veterinary Nursing Techniques II Off-campus", "DisplayName": "", "CourseCode": "SCV206, SCV207", "Credits": "2", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
+            {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Veterinary Nursing Techniques II, Veterinary Nursing Techniques II Off-campus", "DisplayName": "", "CourseCode": "SCV206, SCV207", "Credits": "2", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "", "Note": "", "ReqType": "pick_1", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Veterinary Pharmacology & Toxicology (Capstone)", "DisplayName": "", "CourseCode": "SCV262", "Credits": "3", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "Capstone", "CAPS Attribute": "", "Session": "", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Farm Animal Nursing", "DisplayName": "", "CourseCode": "SCV214", "Credits": "3", "Requirements": "Program Core", "Requirements Short": "PC", "Capstone": "", "CAPS Attribute": "", "Session": "", "Note": "", "ReqType": "all", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
             {"MajorCode": "68", "NameOfMajor": "Veterinary Technology", "Active": "Active", "Degree Type": "Associate in Applied Science", "Semester": "Semester 4", "CourseName": "Flexible Core Course", "DisplayName": "", "CourseCode": "", "Credits": "3", "Requirements": "Flexible Core Bucket", "Requirements Short": "FC", "Capstone": "", "CAPS Attribute": "", "Session": "", "Note": "Urban Study", "ReqType": "bucket_flex", "ReqGroupID": "", "UpdatedDate": "9/1/2027", "UpdateNote": "", "Effective": "Fall 2027; Pending"},
@@ -7006,7 +7008,7 @@
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW163", "CourseName": "Visual Effects in Video", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW162", "CourseName": "3D Animation", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW160", "CourseName": "Topics in New Media", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
-            {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW168", "CourseName": "Content Creation", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
+            {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW171", "CourseName": "Content Creation", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUW165", "CourseName": "2D Animation", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUZ130", "CourseName": "Beginning Photography", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "25", "NameOfMajor": "Film & Television", "ReqGroupID": "HumanitiesElective_Film", "SubGroup": "Choose from the list or an additional Film & TV Course", "CourseCode": "HUZ131", "CourseName": "Digital Photography", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
@@ -7249,7 +7251,7 @@
             {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP122", "CourseName": "Philosophy of Gender and Sex", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP125", "CourseName": "Introduction to Philosophy of Science", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP215", "CourseName": "Philosophy of Love", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
-            {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP220", "CourseName": "Political and Social Philosophy", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
+            {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP220", "Note": "No longer offered", "CourseName": "Political and Social Philosophy", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP280", "CourseName": "Experiential Learning in Philosophy", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "52", "NameOfMajor": "Philosophy", "ReqGroupID": "PhilosophyElective", "SubGroup": "", "CourseCode": "HUP119", "CourseName": "Criminal Justice Ethics", "Effective": "Fall 2027", "UpdatedDate": "9/1/2027"},
             {"MajorCode": "57", "NameOfMajor": "Psychology", "ReqGroupID": "HistoryElective_Psychology", "SubGroup": "", "CourseCode": "SSH101", "CourseName": "Themes in American History to 1865", "Effective": "Fall 2023", "UpdatedDate": ""},
@@ -12012,6 +12014,12 @@ var prereqData = [
         // ── Light markup renderer (v8.0) ──────────────────────────────────
         // Used by Degree Map Notes and Transfer & Career Journey text.
         // Inline: [text](url) -> link, **text** -> bold, *text* -> italic. Text is HTML-escaped first.
+        // v11.3: optional Note on a program elective option (Program_Elective_Table.csv "Note" column)
+        function electiveNoteHtml(e) {
+            const n = (e && e.Note ? String(e.Note) : '').trim();
+            return n ? ` <span class="elective-note">(${escapeHtml(n)})</span>` : '';
+        }
+
         function escapeHtml(s) {
             return String(s == null ? '' : s)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -12634,7 +12642,7 @@ var prereqData = [
                                     html += `<div class="elective-option" style="padding-left: 15px;">• ${code} - ${names[idx] || ''}</div>`;
                                 });
                             } else {
-                                html += `<div class="elective-option">• ${elective.CourseCode || ''} - ${elective.CourseName || ''}</div>`;
+                                html += `<div class="elective-option">• ${elective.CourseCode || ''} - ${elective.CourseName || ''}${electiveNoteHtml(elective)}</div>`;
                             }
                         });
                     });
@@ -12736,7 +12744,7 @@ var prereqData = [
                         
                         itemHtml += '<div class="program-elective-item">';
                         itemHtml += `<span class="program-elective-course-code">${elective.CourseCode}</span>`;
-                        itemHtml += `<span class="program-elective-course-name">${elective.CourseName}</span>`;
+                        itemHtml += `<span class="program-elective-course-name">${elective.CourseName}</span>${electiveNoteHtml(elective)}`;
                         itemHtml += `<div class="program-elective-prereq">Prereq: ${prereqText}</div>`;
                         itemHtml += '</div>';
                     }
@@ -14708,7 +14716,7 @@ var prereqData = [
                     const code = e.CourseCode || '';
                     if (!code) return { ...e, changeType: 'NONE' };
                     if (!newByCode[code]) return { ...e, changeType: 'REMOVED' };
-                    if (newByCode[code].CourseName !== e.CourseName) return { ...e, changeType: 'MODIFIED' };
+                    if (newByCode[code].CourseName !== e.CourseName || (newByCode[code].Note || '').trim() !== (e.Note || '').trim()) return { ...e, changeType: 'MODIFIED' };
                     return { ...e, changeType: 'NONE' };
                 });
                 
@@ -14716,7 +14724,7 @@ var prereqData = [
                     const code = e.CourseCode || '';
                     if (!code) return { ...e, changeType: 'NONE' };
                     if (!oldByCode[code]) return { ...e, changeType: 'NEW' };
-                    if (oldByCode[code].CourseName !== e.CourseName) return { ...e, changeType: 'MODIFIED' };
+                    if (oldByCode[code].CourseName !== e.CourseName || (oldByCode[code].Note || '').trim() !== (e.Note || '').trim()) return { ...e, changeType: 'MODIFIED' };
                     return { ...e, changeType: 'NONE' };
                 });
                 
@@ -14819,7 +14827,7 @@ var prereqData = [
                     } else {
                         html += `<div class="version-elective-item ${cssClass}">`;
                         html += `<span class="version-elective-code">${elective.CourseCode || ''}</span>`;
-                        html += `<span class="version-elective-name">${elective.CourseName || ''}</span>`;
+                        html += `<span class="version-elective-name">${elective.CourseName || ''}${electiveNoteHtml(elective)}</span>`;
                         html += badgeHtml;
                         html += `</div>`;
                     }
@@ -15675,7 +15683,7 @@ var prereqData = [
                                             electivesHtml += `<div class="elective-option elective-combo-item">• ${code} - ${names[idx] || ''}</div>`;
                                         });
                                     } else {
-                                        electivesHtml += `<div class="elective-option">• ${elective.CourseCode || ''} - ${elective.CourseName || ''}</div>`;
+                                        electivesHtml += `<div class="elective-option">• ${elective.CourseCode || ''} - ${elective.CourseName || ''}${electiveNoteHtml(elective)}</div>`;
                                     }
                                 });
                             });
@@ -15903,6 +15911,7 @@ var prereqData = [
                             if (elective.CourseName) {
                                 html += ` - <span class="program-elective-course-name">${elective.CourseName}</span>`;
                             }
+                            html += electiveNoteHtml(elective);
                             html += `</div>`;
                         }
                     });
